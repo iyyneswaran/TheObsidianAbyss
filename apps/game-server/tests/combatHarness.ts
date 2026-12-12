@@ -152,9 +152,16 @@ const fixture = createServer((req, reply) => {
   const stage = stages.find((item) => item === url.searchParams.get("area"));
   const room = directory.rooms.get(url.searchParams.get("team") ?? "");
   const run = (room as unknown as { run?: CombatRun } | undefined)?.run;
+  const simulator = room as unknown as { simulate(): void };
   if (run?.expedition) {
     const world = run.expedition;
     const action = url.searchParams.get("area") ?? "";
+    // During boss photography, browser rendering must not consume combat turns.
+    if (room && run.encounters.bossStarted && !controlledRooms.has(room)) {
+      room.setSimulationInterval(() => {}, 1000 / 30);
+      controlledRooms.add(room);
+    }
+    if (room && controlledRooms.has(room) && run.ended) simulator.simulate();
     if (action === "inspect") {
       reply.writeHead(200, { "content-type": "application/json" }).end(
         JSON.stringify({
@@ -185,7 +192,10 @@ const fixture = createServer((req, reply) => {
         reply.writeHead(400).end();
         return;
       }
-      for (let i = 0; i < ticks && !run.ended; i++) run.step(1000 / 30);
+      for (let i = 0; i < ticks && !run.ended; i++) {
+        if (room && controlledRooms.has(room)) simulator.simulate();
+        else run.step(1000 / 30);
+      }
       reply.writeHead(200).end();
       return;
     }
@@ -238,7 +248,11 @@ const fixture = createServer((req, reply) => {
           }
         } else if (target) {
           // Keep a clear firing lane while allowing the live AI to attack and telegraph normally.
-          const choices = [183, 156, 128, 96, 64]
+          const radii =
+            target.kind === "overlord"
+              ? [106, 82, 64, 48, 32, 20, 156, 183]
+              : [183, 156, 128, 96, 64, 48, 32, 20];
+          const choices = radii
             .flatMap((radius) =>
               Array.from({ length: 32 }, (_, index) => {
                 const angle =
@@ -255,14 +269,36 @@ const fixture = createServer((req, reply) => {
               (q) =>
                 safePoint(run.map, q) && clearSight(run.map, q, target.body),
             );
+          const outsideWarning = (q: WorldPoint) =>
+            [...run.areas.values()].every((a) => {
+              if (!a.hostile) return true;
+              if (!a.width)
+                return (
+                  Math.hypot(a.point.x - q.x, a.point.y - q.y) > a.radius + 12
+                );
+              const dx = q.x - a.origin.x,
+                dy = q.y - a.origin.y;
+              const along = dx * Math.cos(a.angle) + dy * Math.sin(a.angle);
+              return (
+                along < 0 ||
+                along > a.radius ||
+                Math.abs(dy * Math.cos(a.angle) - dx * Math.sin(a.angle)) >
+                  a.width / 2 + 9
+              );
+            });
+          const otherMobs = [...run.monsters.values()].filter(
+            (m) => m.id !== target.id && m.life === "ALIVE",
+          );
+          const clearTarget = (q: WorldPoint) =>
+            otherMobs.every(
+              (m) =>
+                Math.hypot(m.body.x - q.x, m.body.y - q.y) >
+                Math.hypot(target.body.x - q.x, target.body.y - q.y) + 3,
+            );
           point =
-            choices.find((q) =>
-              [...run.areas.values()].every(
-                (a) =>
-                  !a.hostile ||
-                  Math.hypot(a.point.x - q.x, a.point.y - q.y) > a.radius + 12,
-              ),
-            ) ?? choices[0];
+            choices.find((q) => outsideWarning(q) && clearTarget(q)) ??
+            choices.find(outsideWarning) ??
+            choices[0];
         }
         if (!point) {
           reply.writeHead(409).end();
@@ -279,7 +315,67 @@ const fixture = createServer((req, reply) => {
   // In the reward scenario, browser scheduling must not advance an unattended
   // fight. Keep the room clock and real socket patches active for settlement.
   const control = url.searchParams.get("area");
-  const simulator = room as unknown as { simulate(): void };
+  // Isolated art direction fixture. Actor stats and subsequent casts use CombatRun.
+  if (
+    room &&
+    run &&
+    control === "raid-portrait" &&
+    !run.expedition &&
+    !run.encounters.bossStarted
+  ) {
+    const origin = run.encounters.bossSpawn;
+    for (const zone of run.encounters.regions) zone.state = "clear";
+    const leader = [...run.players.values()][0]!;
+    Object.assign(leader.body, bodyAt(center(run.encounters.gate)));
+    if (!run.encounters.enter(leader)) {
+      reply.writeHead(409).end();
+      return;
+    }
+    const formation = [
+      [-137, 54],
+      [-95, 108],
+      [125, 66],
+      [10, 117],
+    ] as const;
+    for (const player of run.players.values()) {
+      const [dx, dy] = formation[player.slot]!;
+      const point = { x: origin.x + dx, y: origin.y + dy };
+      if (!safePoint(run.map, point)) {
+        reply.writeHead(409).end();
+        return;
+      }
+      Object.assign(player.body, bodyAt(point), {
+        facing: dx < 0 ? "right" : "left",
+      });
+    }
+    for (const [i, look] of (
+      ["shadow-guard", "mage", "shadow-bat", "eye-beast"] as const
+    ).entries()) {
+      const offset = [
+        [-120, -24],
+        [123, 11],
+        [-174, 47],
+        [97, 117],
+      ][i]!;
+      const point = [0, 12, 24, 36, 48]
+        .flatMap((radius) =>
+          Array.from({ length: 8 }, (_, n) => ({
+            x: origin.x + offset[0]! + radius * Math.cos((n * Math.PI) / 4),
+            y: origin.y + offset[1]! + radius * Math.sin((n * Math.PI) / 4),
+          })),
+        )
+        .find((q) => safePoint(run.map, q));
+      if (!point || !run.summon("servant", point, "boss", 22000, look)) {
+        reply.writeHead(409).end();
+        return;
+      }
+    }
+    simulator.simulate();
+    room.setSimulationInterval(() => {}, 1000 / 30);
+    controlledRooms.add(room);
+    reply.writeHead(200).end();
+    return;
+  }
   if (room && run && control === "manual-clock" && !run.ended) {
     room.setSimulationInterval(() => {}, 1000 / 30);
     controlledRooms.add(room);

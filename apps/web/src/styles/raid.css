@@ -1,0 +1,512 @@
+body:has(.raid-shell) {
+  overflow: hidden;
+}
+.raid-shell {
+  --gold: #e4ba70;
+  --ink: #130d1e;
+  position: fixed;
+  inset: 0;
+  isolation: isolate;
+  overflow: hidden;
+  background: #130e1c;
+  font:
+    clamp(11px, 1vw, 16px)/1.2 Georgia,
+    serif;
+  color: #fff0d5;
+}
+.raid-stage {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+.raid-stage canvas {
+  width: 100% !important;
+  height: 100% !important;
+  margin: 0 !important;
+}
+.raid-frame,
+.raid-shell [aria-label="Expedition map"],
+.raid-tools a,
+.raid-leave,
+.raid-wallet span,
+.portrait,
+.raid-skill,
+.raid-xp,
+.raid-boss .raid-meter {
+  background: linear-gradient(135deg, #31223be8, #100b1bee 50%, #21162be8);
+  border: 1px solid #e6bd73;
+  border-radius: 7px 2px;
+  box-shadow:
+    inset 0 0 0 2px #423042,
+    0 0 0 1px #38243d,
+    0 3px 7px #08030d99;
+}
+.raid-roster {
+  position: absolute;
+  top: 2.5%;
+  left: 1%;
+  width: 19%;
+  display: grid;
+  gap: 1vh;
+  pointer-events: none;
+}
+.raid-roster li {
+  display: flex;
+  gap: 3%;
+  align-items: center;
+  background: linear-gradient(90deg, #120c1eed 65%, transparent);
+  text-shadow: 1px 1px 2px #000;
+}
+.portrait {
+  width: 25%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  flex: none;
+  background: radial-gradient(ellipse, #59416d, #1c1124 70%);
+}
+.portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.raid-member {
+  flex: 1;
+  min-width: 0;
+  padding: 2px 4% 3px 0;
+}
+.member-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.member-title small,
+.raid-objectives h2 {
+  color: #ffda8f;
+}
+.raid-member p {
+  font: 10px system-ui;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #ded0df;
+}
+.raid-meter {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid #e2b675;
+  background: #140917;
+  border-radius: 9px;
+  height: clamp(9px, 1.65vh, 17px);
+  text-align: center;
+  margin-top: 2px;
+}
+.raid-meter i,
+.raid-xp i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(#ff8b90, #b60a3a 40%, #840e31 75%, #d8345a);
+}
+.meter-mp i {
+  background: linear-gradient(#94f1ff, #1d96cd 40%, #244293 80%, #397eb9);
+}
+.raid-meter span,
+.raid-xp div span {
+  position: absolute;
+  inset: 0;
+  font: bold clamp(9px, 0.83vw, 14px)/1 Georgia;
+  text-shadow: 0 1px 2px black;
+}
+.raid-boss {
+  position: absolute;
+  top: 1%;
+  left: 32%;
+  width: 36%;
+  text-align: center;
+  text-shadow: 0 2px 3px black;
+  pointer-events: none;
+  border: 0 !important;
+}
+.raid-boss h2 {
+  font: small-caps clamp(18px, 2vw, 34px)/1.1 Georgia;
+  letter-spacing: 0.04em;
+  background: linear-gradient(90deg, transparent, #190c22db, transparent);
+}
+.raid-boss h2 span {
+  color: #f1c66c;
+}
+.raid-boss .raid-meter {
+  height: clamp(16px, 2.6vh, 27px);
+  border: 2px ridge #ffd48c;
+}
+.raid-boss .raid-meter span {
+  align-content: center;
+}
+.raid-boss small,
+.raid-boss p {
+  display: inline-block;
+  background: #1e1125cc;
+  color: #ffe0a4;
+  padding: 1px 6px;
+}
+.raid-tools,
+.raid-leave,
+.raid-wallet {
+  position: fixed;
+  top: 1.2%;
+  display: flex;
+  gap: 0.5vw;
+  z-index: 5;
+  color: #ffdb91;
+}
+.raid-tools {
+  right: 3.7%;
+}
+.raid-leave {
+  right: 1%;
+}
+.raid-tools a,
+.raid-leave {
+  min-width: 2.35vw;
+  text-align: center;
+  justify-content: center;
+  font: 20px/1.25 Georgia;
+}
+.raid-wallet {
+  right: 10%;
+  font: bold clamp(12px, 1vw, 17px) Georgia;
+}
+.raid-wallet span {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0.28em 0.7em;
+}
+.coin,
+.gem {
+  display: inline-block;
+  width: 0.9em;
+  height: 0.9em;
+  background: #ffa72e;
+  border: 2px ridge #ffe497;
+  border-radius: 100%;
+}
+.gem {
+  border-radius: 2px;
+  transform: rotate(45deg);
+  background: #ae56ea;
+  border-color: #e0a9ff;
+}
+.raid-shell [aria-label="Expedition map"],
+.raid-objectives {
+  position: absolute;
+  right: 1%;
+  width: 16.5%;
+  padding: 0.65em;
+  max-height: 39vh;
+  overflow: auto;
+}
+.raid-shell [aria-label="Expedition map"] {
+  top: 7%;
+  text-align: center;
+}
+.classic-map button,
+.classic-map small {
+  display: block;
+  width: 100%;
+}
+.classic-map svg {
+  width: 100%;
+  height: 13vh;
+}
+.classic-map.expanded svg {
+  height: 21vh;
+}
+.raid-objectives {
+  top: 32%;
+  pointer-events: none;
+}
+.raid-objectives h2 {
+  padding-bottom: 0.4em;
+  border-bottom: 1px solid #917247;
+}
+.raid-objectives li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4em;
+  margin: 0.45em 0;
+}
+.raid-objectives i {
+  color: #dfbe76;
+  font-style: normal;
+}
+.raid-objectives footer {
+  border-top: 1px solid #73566d;
+  color: #ccbcd1;
+  font-size: 0.83em;
+  padding-top: 0.4em;
+}
+.raid-chat {
+  position: absolute;
+  left: 1%;
+  bottom: 2%;
+  width: 23%;
+  padding: 0.45em;
+}
+.chat-tabs {
+  display: flex;
+  border-bottom: 1px solid #846546;
+}
+.chat-tabs button {
+  padding: 0.22em 0.9em;
+}
+.chat-tabs button[aria-pressed="true"] {
+  color: #ffe0a6;
+  background: #49304f;
+}
+.chat-log {
+  height: 8vh;
+  overflow: auto;
+  font: clamp(11px, 0.86vw, 15px)/1.4 system-ui;
+  overflow-wrap: anywhere;
+  color: #e1ccde;
+  padding: 0.3em;
+}
+.raid-chat form {
+  display: flex;
+  border: 1px solid #866c57;
+  padding: 0.2em 0.4em;
+}
+.raid-chat input {
+  width: 0;
+  flex: 1;
+}
+.raid-chat form button {
+  color: #efcd8f;
+}
+.raid-actions {
+  position: absolute;
+  bottom: 6%;
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+}
+.raid-hotbar {
+  display: flex;
+  gap: 0.45vw;
+}
+.raid-skill {
+  width: clamp(42px, 4.7vw, 84px);
+  aspect-ratio: 1;
+  padding: 3px;
+  border: 2px ridge #ffd38d;
+  position: relative;
+}
+.raid-skill button,
+.skill-art {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.skill-art {
+  background-image: url("/assets/raid/abilities.webp");
+  background-size: 500% 500%;
+}
+.raid-skill kbd {
+  position: absolute;
+  bottom: -0.35em;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0 0.45em;
+  border: 1px solid #e8b564;
+  border-radius: 4px;
+  background: #211529;
+  color: #ffdc9a;
+}
+.skill-name {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.skill-cooling {
+  position: absolute;
+  inset: 0;
+  background: #120e21aa;
+  align-content: center;
+}
+.raid-skill[data-depleted="true"] {
+  filter: saturate(0.4);
+}
+.raid-actions > p {
+  position: absolute;
+  bottom: 110%;
+  width: 100%;
+  text-shadow: 1px 1px 2px black;
+}
+.raid-actions [data-testid="spectator-mode"] {
+  background: #1c1029ed;
+  padding: 1em;
+}
+.raid-xp {
+  position: absolute;
+  bottom: 1.6%;
+  left: 31%;
+  width: 38%;
+  height: 2.2vh;
+  min-height: 15px;
+  display: flex;
+  align-items: center;
+  padding: 1px 5px;
+  font-size: 0.8em;
+}
+.raid-xp b {
+  padding: 0 0.5em;
+  white-space: nowrap;
+}
+.raid-xp div {
+  position: relative;
+  flex: 1;
+  height: 100%;
+  text-align: center;
+}
+.raid-xp i {
+  background: linear-gradient(#ffdf81, #c07416);
+}
+.raid-xp div span {
+  align-content: center;
+}
+.raid-network {
+  position: absolute;
+  right: 1%;
+  bottom: 2%;
+  padding: 0.35em 0.7em;
+  color: #aedf98;
+}
+.raid-shell [aria-label="Multiplayer debug"] {
+  position: absolute;
+  left: 25%;
+  bottom: 1%;
+  height: 2em;
+  width: 1px;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0.01;
+  padding: 0;
+  margin: 0;
+}
+.raid-shell > [data-testid="run-result"],
+.raid-shell > p:not(.sr-only),
+.raid-shell > .mb-3.flex {
+  position: absolute;
+  top: 48%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 4;
+  background: #201429;
+  padding: 1em;
+}
+.raid-shell > .mb-3.flex {
+  top: 58%;
+}
+@media (max-width: 850px) {
+  .raid-roster {
+    width: 24%;
+  }
+  .portrait {
+    width: 22%;
+  }
+  .raid-wallet {
+    right: 14%;
+  }
+  .raid-tools {
+    right: 5%;
+  }
+  .raid-member p {
+    display: none;
+  }
+  .raid-shell [aria-label="Expedition map"],
+  .raid-objectives {
+    width: 21%;
+  }
+  .raid-chat {
+    width: 25%;
+  }
+  .raid-tools a,
+  .raid-leave {
+    min-width: 23px;
+  }
+}
+@media (max-width: 570px) {
+  .raid-member p,
+  .raid-boss h2 span,
+  .raid-network span:first-child,
+  .raid-objectives footer {
+    display: none;
+  }
+  .raid-chat {
+    bottom: 16%;
+    width: 38%;
+  }
+  .raid-actions {
+    bottom: 6%;
+  }
+  .raid-xp {
+    left: 16%;
+    width: 68%;
+  }
+  .raid-wallet {
+    right: 22%;
+  }
+  .raid-tools {
+    right: 8%;
+  }
+  .raid-boss {
+    top: 12%;
+    left: 30%;
+    width: 40%;
+  }
+  .raid-skill {
+    width: 42px;
+  }
+  .raid-shell [aria-label="Expedition map"] {
+    top: 7%;
+  }
+  .raid-objectives {
+    top: 34%;
+  }
+}
+
+.raid-wallet .coin,
+.raid-wallet .gem {
+  width: 1.3em;
+  height: 1.3em;
+  border: 0;
+  border-radius: 0;
+  transform: none;
+  background: center / contain no-repeat url("/assets/raid/coin.webp");
+}
+.raid-wallet .gem {
+  background-image: url("/assets/raid/gem.webp");
+}
+.raid-meter::after,
+.raid-xp::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  pointer-events: none;
+  border: solid transparent;
+  border-width: 3px 7px;
+  border-image: url("/assets/raid/meter-frame.webp") 12 25 fill / 3px 7px
+    stretch;
+}
+.raid-boss .raid-meter::after {
+  border-image-width: 5px 15px;
+}
+.raid-boss .raid-meter {
+  overflow: visible;
+  margin-inline: 2%;
+  background: #240a21;
+}
+.raid-boss .raid-meter i {
+  border-radius: 5px;
+}

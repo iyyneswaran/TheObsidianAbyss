@@ -23,6 +23,15 @@ if (
 )
   throw Error("Production requires database, signing key and web origin.");
 const db = databaseUrl ? createDatabase(databaseUrl) : undefined;
+if (db) {
+  try {
+    await db.$connect();
+  } catch {
+    throw Error(
+      "PostgreSQL is unavailable. Verify DATABASE_URL and start the configured database before the game server.",
+    );
+  }
+}
 const outbox = db
   ? new ProgressionOutbox(
       db,

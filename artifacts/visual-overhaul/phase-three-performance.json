@@ -1,0 +1,24 @@
+{
+  "metrics": {
+    "objects": "399",
+    "textures": "40",
+    "decodedTextureBytes": "79376792",
+    "listeners": "54",
+    "voices": "2",
+    "score": "overlord",
+    "patchHz": "14",
+    "inputSequence": "8",
+    "fps": "28.8"
+  },
+  "timing": {
+    "count": 256,
+    "stepMs": {
+      "median": 0.2865000069141388,
+      "p95": 1.2869999408721924
+    },
+    "callbackLagMs": {
+      "median": 13.169966697692871,
+      "p95": 14.914566993713379
+    }
+  }
+}

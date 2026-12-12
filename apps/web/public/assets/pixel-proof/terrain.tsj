@@ -1,0 +1,12 @@
+{
+  "type": "tileset",
+  "version": "1.10",
+  "name": "abyss-proof",
+  "tilewidth": 64,
+  "tileheight": 64,
+  "tilecount": 16,
+  "columns": 4,
+  "image": "terrain.png",
+  "imagewidth": 256,
+  "imageheight": 256
+}

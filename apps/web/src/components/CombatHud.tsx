@@ -1,3 +1,4 @@
+import { usePageData } from "../progression/common";
 import {
   abilitySlots,
   equippedAbilities,
@@ -10,48 +11,8 @@ import type { PartySnapshot } from "../multiplayer/party";
 import { preferences } from "../settings/preferences";
 const bossPhases = ["", "The Watcher", "The Summoner", "Eclipse"];
 
-function Meter({
-  label,
-  value,
-  max,
-  tone,
-  testId,
-}: {
-  label: string;
-  value: number;
-  max: number;
-  tone: string;
-  testId: string;
-}) {
-  return (
-    <div
-      className="min-w-0"
-      data-testid={testId}
-      data-value={value}
-      data-max={max}
-    >
-      <div className="flex justify-between gap-3 text-xs font-semibold text-slate-200">
-        <span>{label}</span>
-        <span className="tabular-nums">
-          {value} / {max}
-        </span>
-      </div>
-      <div
-        className="mt-1 h-1.5 overflow-hidden rounded-full bg-black/50"
-        role="meter"
-        aria-label={label}
-        aria-valuenow={value}
-        aria-valuemax={max}
-      >
-        <div
-          className={"h-full rounded-full " + tone}
-          style={{ width: (max ? (value / max) * 100 : 0) + "%" }}
-        />
-      </div>
-    </div>
-  );
-}
-
+import { iconStyle } from "./courtArt";
+import { ResourceBar } from "./RaidPanels";
 export function CombatHud({
   session,
   watch,
@@ -72,149 +33,108 @@ export function CombatHud({
   );
   const watching = options.find(({ id }) => id === watch)?.id ?? options[0]?.id;
   return (
-    <section aria-label="Combat controls" className="mt-4">
+    <section aria-label="Combat controls">
       {boss && (
-        <div
-          className="mb-3 rounded-lg border border-iris/60 bg-[#251731] px-4 py-2.5"
+        <header
+          className="raid-boss"
           data-testid="boss-hud"
           data-phase={boss.phase}
         >
-          <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
-            <h2 className="font-serif text-xl text-[#f0dcb9]">
-              Shadow Overlord
-            </h2>
-            <p className="text-xs text-iris">
-              Phase {boss.phase} · {bossPhases[boss.phase]}
-            </p>
-          </div>
-          <Meter
+          <h2>
+            <span aria-hidden="true">♛</span> Shadow Overlord
+          </h2>
+          <ResourceBar
             label="Boss HP"
             value={boss.hp}
             max={boss.maxHp}
-            tone="bg-[#c270cf]"
-            testId="boss-health"
+            id="boss-health"
           />
-          {boss.warnings > 0 && (
-            <p
-              className="mt-1.5 text-xs text-rose-200"
-              data-testid="boss-warning"
-            >
-              Attack incoming. Move out of the marked area.
-            </p>
+          <small>
+            Phase {boss.phase} · {bossPhases[boss.phase]}
+          </small>
+          {!!boss.warnings && (
+            <p data-testid="boss-warning">Attack incoming · Move clear</p>
           )}
-        </div>
+        </header>
       )}
-      <div className="rounded-lg border border-gold/35 bg-[#1d192d] px-4 py-3">
-        <div className="grid items-center gap-3 md:grid-cols-[minmax(180px,0.65fr)_2fr]">
-          <div className="grid grid-cols-2 gap-2.5 md:grid-cols-1">
-            <Meter
-              label="HP"
-              value={member.hp}
-              max={member.maxHp}
-              tone="bg-rose-500"
-              testId="local-hp"
-            />
-            <Meter
-              label="MP"
-              value={local.mp}
-              max={local.maxMp}
-              tone="bg-sky-500"
-              testId="local-mp"
-            />
-          </div>
-          {dead ? (
-            <div data-testid="spectator-mode">
-              <p className="font-serif text-xl text-rose-200">
-                Your wizard has fallen
-              </p>
-              <div
-                className="mt-2 flex flex-wrap gap-2"
-                aria-label="Spectate teammates"
-              >
-                {options.map((player) => (
-                  <button
-                    key={player.id}
-                    className="action text-xs"
-                    aria-pressed={player.id === watching}
-                    onClick={() => onWatch(player.id)}
-                  >
-                    Watch {player.name}
-                  </button>
-                ))}
-                {options.length === 0 && (
-                  <p className="text-xs text-slate-300">
-                    Waiting for a surviving teammate to reconnect.
-                  </p>
-                )}
-              </div>
-            </div>
-          ) : (
-            <ul
-              className="grid grid-cols-2 gap-2 sm:grid-cols-5"
-              aria-label={wizards[member.wizard].name + " abilities"}
-              data-testid="ability-bar"
+      <div className="raid-actions">
+        {dead ? (
+          <div data-testid="spectator-mode">
+            <p className="font-serif text-xl text-rose-200">
+              Your wizard has fallen
+            </p>
+            <div
+              className="mt-2 flex flex-wrap gap-2"
+              aria-label="Spectate teammates"
             >
-              {abilitySlots.map((slot, i) => {
-                const ability = abilities[slot];
-                const remaining = (local.cooldowns[slot] ?? 0) / 10;
-                const depleted = ability.mana > local.mp;
-                return (
-                  <li
-                    key={slot}
-                    className={`relative min-h-15 overflow-hidden rounded-md border bg-[#141322] px-2.5 py-1.5 text-xs ${i === 4 ? "border-gold/75" : "border-iris/30"}`}
-                    data-testid="ability-slot"
-                    data-slot={slot}
-                    data-cooldown={remaining}
-                    data-depleted={depleted}
+              {options.map((player) => (
+                <button
+                  key={player.id}
+                  className="action text-xs"
+                  aria-pressed={player.id === watching}
+                  onClick={() => onWatch(player.id)}
+                >
+                  Watch {player.name}
+                </button>
+              ))}
+              {options.length === 0 && (
+                <p className="text-xs text-slate-300">
+                  Waiting for a surviving teammate to reconnect.
+                </p>
+              )}
+            </div>
+          </div>
+        ) : (
+          <ul
+            className="raid-hotbar"
+            aria-label={wizards[member.wizard].name + " abilities"}
+            data-testid="ability-bar"
+          >
+            {abilitySlots.map((slot, i) => {
+              const ability = abilities[slot];
+              const remaining = (local.cooldowns[slot] ?? 0) / 10;
+              const depleted = ability.mana > local.mp;
+              return (
+                <li
+                  key={slot}
+                  className="raid-skill"
+                  title={ability.name + " · " + ability.mana + " MP"}
+                  data-testid="ability-slot"
+                  data-slot={slot}
+                  data-cooldown={remaining}
+                  data-depleted={depleted}
+                >
+                  <button
+                    type="button"
+                    aria-label={ability.name}
+                    onClick={() =>
+                      window.dispatchEvent(
+                        new CustomEvent("raid-cast", { detail: slot }),
+                      )
+                    }
                   >
+                    <i
+                      className="skill-art"
+                      style={iconStyle(member.wizard, i)}
+                    />
+                    <span className="skill-name">{ability.name}</span>
                     {remaining > 0 && (
-                      <span
-                        className="pointer-events-none absolute inset-y-0 right-0 bg-iris/15"
-                        style={{
-                          width:
-                            (remaining * 100000) / ability.cooldownMs + "%",
-                        }}
-                      />
-                    )}
-                    <div className="relative flex justify-between gap-1">
-                      <span
-                        aria-hidden="true"
-                        style={{ color: wizards[member.wizard].primaryColor }}
-                      >
-                        {["✦", "✧", "◈", "✹", "✵"][i]}
-                      </span>
-                      <kbd className="text-iris">
-                        {slot === "BASIC" ? "LMB / " : ""}
-                        {preferences().keys[slot]}
-                      </kbd>
-                      <span
-                        className={depleted ? "text-rose-200" : "text-sky-200"}
-                      >
-                        {depleted
-                          ? "Low MP"
-                          : ability.mana
-                            ? ability.mana + " MP"
-                            : "Free"}
-                      </span>
-                    </div>
-                    <p className="relative mt-1 font-semibold text-slate-100">
-                      {ability.name}
-                    </p>
-                    {remaining > 0 && (
-                      <p className="relative text-[10px] text-gold">
+                      <span className="skill-cooling">
                         {remaining.toFixed(1)}s
-                      </p>
+                      </span>
                     )}
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </div>
+                    <kbd>
+                      {slot === "BASIC" && preferences().keys.BASIC === "Space"
+                        ? "LMB"
+                        : preferences().keys[slot]}
+                    </kbd>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        )}
         <p className="mt-2 text-xs text-slate-300">
-          {session.encounter} · {session.cleared}/
-          {session.exploration ? JSON.parse(session.exploration).total : 3}{" "}
-          encounters cleared
           {session.gateOpen && !boss ? " · Press G at the shadow gate" : ""}
           {local.statuses && (
             <span className="ml-2 text-[#d0bdff]" data-testid="local-status">
@@ -236,6 +156,50 @@ export function CombatHud({
   );
 }
 
+function Spoils({ id }: { id: string }) {
+  const { data, error } = usePageData<{
+    runs: { runId: string; coins: number; gems: number; xp: number }[];
+  }>("/wallet");
+  const earned = data?.runs.find((run) => run.runId === id);
+  if (!earned)
+    return (
+      <p>
+        {error ||
+          (data ? "See your profile for reward history." : "Loading rewards…")}
+      </p>
+    );
+  return (
+    <div className="court-rewards">
+      {(
+        [
+          ["coins", "coin", "Coins", "Unlock new skills"],
+          ["xp", "prism", "Experience", "Advance your level"],
+          ["gems", "gem", "Gems", "Unlock ultimate spells"],
+        ] as const
+      ).map(([key, icon, title, detail]) => (
+        <article key={key} className="gilt">
+          <div className="rune">
+            <span>
+              <img
+                src={
+                  icon === "prism"
+                    ? "/assets/court/prism.svg"
+                    : "/assets/raid/" + icon + ".webp"
+                }
+                alt=""
+              />
+            </span>
+          </div>
+          <h4>
+            {title} × {earned[key]}
+          </h4>
+          <p>{detail}</p>
+        </article>
+      ))}
+    </div>
+  );
+}
+
 export function RunSummary({
   result,
   settlement,
@@ -246,64 +210,82 @@ export function RunSummary({
   onReturn(): void;
 }) {
   const win = result.outcome === "VICTORY";
+  const allSurvived = result.participants.every((p) => p.status === "Survived");
   const duration = Math.floor(result.durationMs / 1000);
   return (
     <section
-      className="my-5 rounded-xl border border-gold/55 bg-[#241b35] p-5 sm:p-7"
+      className="summary-overlay"
       data-testid="run-result"
       data-outcome={result.outcome}
       data-run-id={result.id}
     >
-      <h2
-        className={
-          "font-serif text-5xl " + (win ? "text-gold" : "text-rose-200")
-        }
-      >
-        {win ? "Victory" : "Defeat"}
-      </h2>
-      <p className="mt-2 text-sm text-slate-200">
-        {win ? "The Shadow Overlord fell." : "The Shadow Overlord endures."} ·{" "}
-        {result.monsters} monsters defeated · {Math.floor(duration / 60)}m{" "}
-        {duration % 60}s
-      </p>
-      <ul className="my-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-        {result.participants.map((player) => (
-          <li
-            key={player.id}
-            className="rounded border border-iris/30 bg-[#171728] px-3 py-2 text-sm"
-            data-testid="result-participant"
-          >
-            <p className="font-semibold">
-              {player.name} · {player.status}
-            </p>
-            <p className="text-xs text-iris">{wizards[player.wizard].name}</p>
-            <p className="mt-1 text-xs text-slate-300">
-              {player.damage} damage · {player.healing} healing
-            </p>
-          </li>
-        ))}
-      </ul>
-      <button className="action" onClick={onReturn}>
-        Return to Private Teams
-      </button>
-      {settlement && (
-        <p
-          className="mt-3 text-sm text-slate-200"
-          data-testid="settlement"
-          data-status={settlement}
+      <div className="court-result gilt">
+        <h2 className="plaque">{win ? "Victory" : "Defeat"}</h2>
+        <div
+          className="stars"
+          aria-hidden
+          title={
+            win
+              ? "Victory earns two stars. Keep everyone alive for a third."
+              : undefined
+          }
         >
-          {settlement === "SETTLED" ? (
-            <>
-              Progression saved.{" "}
-              <Link className="text-gold underline" to="/profile">
-                Open profile
-              </Link>
-            </>
-          ) : (
-            "Saving dungeon progression…"
-          )}
+          {[0, 1, 2].map((i) => (
+            <i key={i} className={win && (i < 2 || allSurvived) ? "lit" : ""} />
+          ))}
+        </div>
+        <hr />
+        <h3>Rewards</h3>
+        {settlement === "SETTLED" && <Spoils id={result.id} />}
+        <p className="mt-2 text-sm text-slate-200">
+          {win ? "The Shadow Overlord fell." : "The Shadow Overlord endures."} ·{" "}
+          {result.monsters} monsters defeated · {Math.floor(duration / 60)}m{" "}
+          {duration % 60}s
         </p>
-      )}
+        <ul className="my-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+          {result.participants.map((player) => (
+            <li
+              key={player.id}
+              className="rounded border border-iris/30 bg-[#171728] px-3 py-2 text-sm"
+              data-testid="result-participant"
+            >
+              <p className="font-semibold">
+                {player.name} · {player.status}
+              </p>
+              <p className="text-xs text-iris">{wizards[player.wizard].name}</p>
+              <p className="mt-1 text-xs text-slate-300">
+                {player.damage} damage · {player.healing} healing
+              </p>
+            </li>
+          ))}
+        </ul>
+
+        {settlement && (
+          <p
+            className="mt-3 text-sm text-slate-200"
+            data-testid="settlement"
+            data-status={settlement}
+          >
+            {settlement === "SETTLED" ? (
+              <>
+                Progression saved.{" "}
+                <Link className="text-gold underline" to="/profile">
+                  Open profile
+                </Link>
+              </>
+            ) : (
+              "Saving dungeon progression…"
+            )}
+          </p>
+        )}
+      </div>
+      <button
+        className="plaque"
+        aria-label="Return to Private Teams"
+        onClick={onReturn}
+      >
+        Continue
+      </button>
     </section>
   );
 }

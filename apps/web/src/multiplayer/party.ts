@@ -6,6 +6,7 @@ import {
   type PartyPhase,
   type PartyRequest,
   type PartySeat,
+  type PartyMessage,
   type PlayerConnection,
 } from "@obsidian/shared/coop";
 import type { WizardClassId } from "@obsidian/game-assets";
@@ -22,6 +23,8 @@ type Member = {
   life: "ALIVE" | "DEAD";
   hp: number;
   maxHp: number;
+  mp: number;
+  maxMp: number;
 };
 export interface PartySnapshot {
   connection: Connection;
@@ -33,6 +36,9 @@ export interface PartySnapshot {
   members: Member[];
   error: string;
   castError: string;
+  chat: PartyMessage[];
+  chatNotice: string;
+  latency: number | null;
   result: RunResult | null;
   settlement: string;
   exploration: string;
@@ -59,6 +65,9 @@ const blank: PartySnapshot = {
   members: [],
   error: "",
   castError: "",
+  chat: [],
+  chatNotice: "",
+  latency: null,
   result: null,
   settlement: "",
   exploration: "",
@@ -90,6 +99,8 @@ async function checkedRequest(url: URL, body?: unknown) {
         }),
   });
   if (!response.ok) {
+    if (response.status === 401)
+      window.dispatchEvent(new Event("account-expired"));
     const payload: unknown = await response.json().catch(() => null);
     throw new PartyRequestError(
       response.status,
@@ -217,6 +228,7 @@ class PartyConnection {
       room.reconnection.minUptime = 0;
       room.reconnection.maxEnqueuedMessages = 0;
       this.update({
+        ...blank,
         code: reservation.code,
         roomId: room.roomId,
         playerId: reservation.playerId,
@@ -228,6 +240,20 @@ class PartyConnection {
         this.patchTimes = this.patchTimes.filter((time) => now - time <= 1000);
         this.patchTimes.push(now);
         this.publishRoster(state);
+      });
+      room.onMessage("chat", (message: PartyMessage) => {
+        if (active())
+          this.update({
+            chat: [...this.snapshot.chat.slice(-49), message],
+            chatNotice: "",
+          });
+      });
+      room.onMessage("chat_notice", (chatNotice: string) => {
+        if (active()) this.update({ chatNotice });
+      });
+      room.onMessage("latency", (sent: number) => {
+        if (active())
+          this.update({ latency: Math.round(performance.now() - sent) });
       });
       room.onDrop(() => {
         if (active()) this.update({ connection: "recovering" });
@@ -274,6 +300,15 @@ class PartyConnection {
             : "Could not reach the team server. Try again.",
       });
     }
+  }
+
+  ping() {
+    if (this.current?.connection.isOpen)
+      this.current.send("latency", performance.now());
+  }
+  say(text: string) {
+    if (this.current?.connection.isOpen && this.snapshot.phase === "ACTIVE")
+      this.current.send("chat", { text });
   }
 
   command(type: "start", payload: { confirmIncomplete: boolean }): void;
@@ -362,8 +397,19 @@ class PartyConnection {
     if (!state?.players) return;
     const members: Member[] = [];
     state.players.forEach(
-      ({ name, wizard, slot, connection, hp, maxHp, life }, id) =>
-        members.push({ id, name, wizard, slot, connection, hp, maxHp, life }),
+      ({ name, wizard, slot, connection, hp, maxHp, mp, maxMp, life }, id) =>
+        members.push({
+          id,
+          name,
+          wizard,
+          slot,
+          connection,
+          hp,
+          maxHp,
+          mp,
+          maxMp,
+          life,
+        }),
     );
     members.sort((a, b) => a.slot - b.slot);
     const local = state.players.get(this.snapshot.playerId);

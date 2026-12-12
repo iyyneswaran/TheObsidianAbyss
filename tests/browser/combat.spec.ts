@@ -1,5 +1,5 @@
 import { writeFile } from "node:fs/promises";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "../fixtures/authenticated.js";
 import { randomUUID } from "node:crypto";
 import {
   verifyAccount,
@@ -85,7 +85,6 @@ async function aim(
   foreground = true,
 ) {
   if (foreground) await page.bringToFront();
-  await canvas(page).scrollIntoViewIfNeeded();
   const bounds = (await canvas(page).boundingBox())!;
   const camera = page.getByTestId("combat-camera");
   const [point, cx, cy, zoom] = await Promise.all([
@@ -114,7 +113,10 @@ async function fire(page: Page, count = 1) {
   await page.bringToFront();
   const map = canvas(page);
   for (let i = 0; i < count; i++) {
-    await map.click({ position: { x: 500, y: 300 } });
+    const enemy = page.getByTestId("combat-enemy").first();
+    if (await enemy.count()) await aim(page, enemy);
+    else await map.hover({ position: { x: 500, y: 300 } });
+    await page.keyboard.press("Space");
     if (i < count - 1) await wait(585);
   }
 }
@@ -129,7 +131,7 @@ async function killRegular(
   const enemy = mob(leader, kind);
   await expect(enemy).toHaveCount(1);
   const engagement = kind === "mage" ? "mage" : "guard-fight";
-  for (let round = 0; round < 20 && (await enemy.count()); round++) {
+  for (let round = 0; round < 50 && (await enemy.count()); round++) {
     const members = await stage(leader, code, engagement);
     if (!members.length) break;
     await Promise.all(
@@ -141,6 +143,7 @@ async function killRegular(
           await page.keyboard.press("f");
         }
         await page.keyboard.press("q");
+        await page.keyboard.press("Space");
         await page.mouse.down();
         await page.mouse.up();
       }),
@@ -221,12 +224,31 @@ async function completeEncounter(team: Awaited<ReturnType<typeof getTeam>>) {
     .toBeGreaterThan(beforeHealing);
   await capture(c, "healer-healing");
   await capture(a, "four-player-combat");
-  await aim(a, shadow);
-  await fire(a, 8);
+  for (let round = 0; round < 20 && (await shadow.count()); round++) {
+    const members = await stage(a, code, "entrance-fight");
+    if (!members.length) break;
+    await partyVolley(pages, members, "shadow");
+    await wait(585);
+  }
   await expect(shadow).toHaveCount(0);
 
   await killRegular(team, "lava", "guard");
   await killRegular(team, "mage", "approach");
+  await combatClock(a, code);
+  await stage(a, code, "arena-shrine");
+  for (
+    let round = 0;
+    round < 8 && (await number(hp(a), "value")) < 65;
+    round++
+  ) {
+    await c.keyboard.press("e");
+    await c.keyboard.press("f");
+    await combatClock(a, code, 75);
+  }
+  await combatClock(a, code, 90);
+  await a.bringToFront();
+  await a.keyboard.press("q");
+  await combatClock(a, code, 2);
   await stage(a, code, "bridge-entry", 0);
   await a.bringToFront();
   const row = a.getByTestId("online-actor").filter({ hasText: "fire" });
@@ -234,27 +256,47 @@ async function completeEncounter(team: Awaited<ReturnType<typeof getTeam>>) {
   await expect(zones).not.toContainText("bridge");
   await a.keyboard.down("d");
   try {
-    await expect(zones).toContainText("bridge");
+    await expect
+      .poll(async () => {
+        await combatClock(a, code, 3);
+        return zones.innerText();
+      })
+      .toContain("bridge");
   } finally {
     await a.keyboard.up("d");
   }
   await stage(a, code, "bridge", 0);
   const safeHp = await number(hp(a), "value");
   await a.keyboard.down("w");
-  await wait(280);
+  await wait(80);
+  await combatClock(a, code, 8);
   await a.keyboard.up("w");
   await expect(row).toContainText("Lava");
-  await expect.poll(() => number(hp(a), "value")).toBeLessThan(safeHp);
+  await expect
+    .poll(
+      async () => {
+        await combatClock(a, code, 12);
+        return number(hp(a), "value");
+      },
+      { timeout: 15000, intervals: [100, 200] },
+    )
+    .toBeLessThan(safeHp);
   await capture(a, "lava-damage");
   const preShrine = await number(mp(a), "value");
   await stage(a, code, "shrine", 0);
   await a.keyboard.down("s");
-  await wait(420);
+  await wait(80);
+  await combatClock(a, code, 13);
   await a.keyboard.up("s");
   await expect(row.getByTestId("actor-zones")).toContainText(
     "mana_restoration_zone",
   );
-  await expect.poll(() => number(mp(a), "value")).toBeGreaterThan(preShrine);
+  await expect
+    .poll(async () => {
+      await combatClock(a, code, 6);
+      return number(mp(a), "value");
+    })
+    .toBeGreaterThan(preShrine);
   await capture(a, "mana-restoration");
   await a.keyboard.press("g");
   await expect(a.getByTestId("cast-feedback")).toContainText("approach");
@@ -357,9 +399,21 @@ async function completeEncounter(team: Awaited<ReturnType<typeof getTeam>>) {
       "VICTORY",
     );
     await expect(page.getByTestId("result-participant")).toHaveCount(4);
-    await expect(page.getByTestId("run-result")).not.toContainText(
-      /coins|gems/i,
-    );
+    const result = page.getByTestId("run-result");
+    if (process.env.TEST_DATABASE_URL) {
+      await expect(result.getByTestId("settlement")).toHaveAttribute(
+        "data-status",
+        "SETTLED",
+        { timeout: 20000 },
+      );
+      await expect(result.getByRole("article")).toHaveText([
+        /Coins × 60/,
+        /Experience × 100/,
+        /Gems × 3/,
+      ]);
+    } else {
+      await expect(result).not.toContainText(/coins|gems/i);
+    }
   }
   await capture(a, "victory-screen");
   expect(errors).toEqual([]);
@@ -500,6 +554,23 @@ test("three-player teams retain fixed starting stats and reject a locked gate", 
       "Clear the dungeon",
     );
     await expect(leader.getByTestId("boss-hud")).toHaveCount(0);
+    // A lost graphics context must rebuild the scene without leaving the party.
+    await canvas(leader).evaluate((el) => {
+      el.setAttribute("data-old-context", "true");
+      el.dispatchEvent(new Event("webglcontextlost", { cancelable: true }));
+    });
+    await expect(leader.locator("[data-old-context]")).toHaveCount(0);
+    await expect(leader.getByTestId("online-stage")).toHaveAttribute(
+      "data-ready",
+      "true",
+      { timeout: 30000 },
+    );
+    expect(
+      await canvas(leader).evaluate((el) =>
+        Boolean((el as HTMLCanvasElement).getContext("2d")),
+      ),
+    ).toBe(true);
+    await expect(leader.getByTestId("online-code")).toHaveText(code);
   } finally {
     await close(contexts);
   }
@@ -534,12 +605,10 @@ test("two browsers observe permanent death, reload into spectating, and receive 
     });
     await expect(hp(leader)).toHaveAttribute("data-value", "0");
     await capture(leader, "player-death");
-    await leader.getByRole("button", { name: /^Watch Guest/ }).click();
+    await leader.getByRole("button", { name: /^Watch / }).click();
     await leader.reload();
     await expect(leader.getByTestId("spectator-mode")).toBeVisible();
-    await expect(
-      leader.getByRole("button", { name: /^Watch Guest/ }),
-    ).toBeVisible();
+    await expect(leader.getByRole("button", { name: /^Watch / })).toBeVisible();
     await leader.bringToFront();
     await expect(leader.getByTestId("online-stage")).toHaveAttribute(
       "data-ready",

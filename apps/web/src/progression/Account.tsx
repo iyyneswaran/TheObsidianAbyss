@@ -1,5 +1,6 @@
+import { useAccount } from "./Auth";
 import { useState, type FormEvent } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, Navigate, useNavigate } from "react-router-dom";
 import { wizards, type WizardClassId } from "@obsidian/game-assets";
 import { api } from "./api";
 import {
@@ -46,6 +47,7 @@ interface History extends Balance {
 }
 
 export function AccountForm({ mode }: { mode: "login" | "register" }) {
+  const { account, pending, refresh } = useAccount();
   const registering = mode === "register";
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -53,6 +55,10 @@ export function AccountForm({ mode }: { mode: "login" | "register" }) {
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const fields = new FormData(event.currentTarget);
+    if (registering && fields.get("password") !== fields.get("confirmation")) {
+      setError("Your passwords do not match.");
+      return;
+    }
     setBusy(true);
     setError("");
     try {
@@ -60,79 +66,122 @@ export function AccountForm({ mode }: { mode: "login" | "register" }) {
         username: fields.get("username"),
         password: fields.get("password"),
       });
-      navigate("/profile", { replace: true });
+      await refresh();
+      navigate("/", { replace: true });
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Unable to sign in.");
     } finally {
       setBusy(false);
     }
   }
+  if (pending)
+    return (
+      <main className="account-gateway">
+        <section className="account-panel gilt" role="status">
+          Opening the gates…
+        </section>
+      </main>
+    );
+  if (account) return <Navigate to="/" replace />;
   return (
-    <PageShell
-      title={registering ? "Create an account" : "Sign in"}
-      detail={
-        registering
-          ? "Keep your wizard and earned rewards across devices."
-          : "Return to your wizard and persistent progression."
-      }
-    >
-      <form
-        className={panel + " max-w-lg space-y-4"}
-        onSubmit={(event) => void submit(event)}
-      >
-        <label className="block text-sm">
-          Username
-          <input
-            name="username"
-            autoComplete="username"
-            minLength={3}
-            maxLength={24}
-            required
-            className={field}
-          />
-        </label>
-        <label className="block text-sm">
-          Password
-          <input
-            type="password"
-            name="password"
-            autoComplete={registering ? "new-password" : "current-password"}
-            minLength={registering ? 12 : 1}
-            maxLength={128}
-            required
-            className={field}
-          />
-        </label>
-        {registering && (
-          <p className="text-xs text-slate-300">
-            Use at least 12 characters. A valid guest profile on this browser is
-            converted into your account.
-          </p>
-        )}
-        <Feedback error={error} />
-        <div className="flex flex-wrap items-center gap-3">
-          <button className="action" disabled={busy}>
-            {busy ? "Working…" : registering ? "Register" : "Sign in"}
-          </button>
-          <Link
-            className="text-sm text-iris"
-            to={registering ? "/login" : "/register"}
-          >
-            {registering ? "Already have an account?" : "Create an account"}
+    <main className="account-gateway">
+      <section className="account-panel gilt" aria-labelledby="account-title">
+        <img
+          className="account-wordmark"
+          src="/assets/court/logo.png"
+          alt="The Obsidian Abyss"
+        />
+        <h1 id="account-title">
+          {registering ? "Begin your legend" : "Welcome back"}
+        </h1>
+        <p className="account-intro">
+          {registering
+            ? "Create your account to enter the Abyss."
+            : "Sign in to enter your lobby."}
+        </p>
+        <nav className="account-tabs" aria-label="Account access">
+          <Link to="/login" aria-current={!registering ? "page" : undefined}>
+            Sign in
           </Link>
-        </div>
-      </form>
-    </PageShell>
+          <Link to="/register" aria-current={registering ? "page" : undefined}>
+            Create account
+          </Link>
+        </nav>
+        <form className="account-form" onSubmit={(event) => void submit(event)}>
+          <label className="block text-sm">
+            Username
+            <input
+              name="username"
+              autoComplete="username"
+              pattern="[A-Za-z0-9_]{3,24}"
+              title="3–24 letters, numbers or underscores"
+              spellCheck={false}
+              autoCapitalize="none"
+              minLength={3}
+              maxLength={24}
+              required
+              className={field}
+            />
+          </label>
+          <label className="block text-sm">
+            Password
+            <input
+              type="password"
+              name="password"
+              autoComplete={registering ? "new-password" : "current-password"}
+              minLength={registering ? 12 : 1}
+              maxLength={128}
+              required
+              className={field}
+            />
+          </label>
+          {registering && (
+            <>
+              <label className="block text-sm">
+                Confirm password
+                <input
+                  type="password"
+                  name="confirmation"
+                  autoComplete="new-password"
+                  required
+                  minLength={12}
+                  maxLength={128}
+                  className={field}
+                />
+              </label>
+              <p className="account-hint">
+                Use 3–24 letters, numbers or underscores for your username and
+                at least 12 characters for your password.
+              </p>
+            </>
+          )}
+          <Feedback error={error} />
+          <div className="flex flex-wrap items-center gap-3">
+            <button className="action" disabled={busy}>
+              {busy ? "Working…" : registering ? "Register" : "Sign in"}
+            </button>
+            <Link
+              className="text-sm text-iris"
+              to={registering ? "/login" : "/register"}
+            >
+              {registering ? "Already have an account?" : "Create an account"}
+            </Link>
+          </div>
+        </form>
+      </section>
+    </main>
   );
 }
 
 export function Profile() {
+  const { refresh } = useAccount();
   const { data, error, setError } = usePageData<PlayerStats>("/profile");
   const history = usePageData<History>("/wallet");
   const navigate = useNavigate();
   async function logout() {
     try {
       await api("/auth/logout", {});
+      await refresh();
       navigate("/login", { replace: true });
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Sign-out failed.");
@@ -158,6 +207,11 @@ export function Profile() {
               >
                 {data.displayName}
               </h2>
+              <img
+                className="game-account-portrait"
+                src={"/assets/wizards-v2/" + data.wizard + "-portrait.png"}
+                alt="Wizard portrait"
+              />
               <p className="mt-3 text-sm" data-testid="profile-level">
                 Level {data.level}
               </p>

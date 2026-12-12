@@ -1,0 +1,1080 @@
+.account-gateway {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 32px 20px;
+  background: #0b071a url("/assets/interface/citadel.png") center / cover;
+}
+.account-panel {
+  width: min(100%, 470px);
+  padding: clamp(24px, 4vw, 44px);
+  border: 1px solid #b99758;
+  outline: 3px double #5b416c;
+  outline-offset: 5px;
+  background: #100b20f2;
+  box-shadow:
+    0 20px 80px #080311cc,
+    inset 0 0 40px #22102a;
+}
+.account-wordmark {
+  font-family: "Cinzel", serif;
+  text-align: center;
+  color: #e2bd71;
+  letter-spacing: 0.08em;
+  font-size: 15px;
+}
+.account-panel h1 {
+  font-family: "Cinzel", serif;
+  text-align: center;
+  font-size: clamp(26px, 4vw, 36px);
+  color: #fff0c6;
+  margin: 20px 0 8px;
+}
+.account-intro {
+  text-align: center;
+  color: #c6b5d8;
+  margin-bottom: 24px;
+}
+.account-tabs {
+  display: flex;
+  gap: 20px;
+  border-bottom: 1px solid #624a72;
+  margin-bottom: 24px;
+}
+.account-tabs a {
+  flex: 1;
+  text-align: center;
+  padding: 10px 0;
+  color: #c6b5d8;
+}
+.account-tabs a[aria-current="page"] {
+  color: #ffe4a2;
+  border-bottom: 2px solid #e2bd71;
+}
+.account-form {
+  display: grid;
+  gap: 18px;
+}
+.account-form label {
+  font-size: 17px;
+  color: #f3e6c5;
+}
+.account-form input {
+  min-height: 46px;
+  border-radius: 0;
+}
+.account-form input:focus-visible {
+  outline: 2px solid #d3acff;
+  outline-offset: 2px;
+}
+.account-form .action {
+  min-height: 46px;
+  min-width: 120px;
+}
+.account-hint {
+  font-size: 14px;
+  color: #c6b5d8;
+}
+
+html:not([data-game-screen="dungeon"]):not([data-game-screen="playground"])
+  body {
+  background: #0b071a url("/assets/interface/citadel.png") center/cover fixed;
+  color: #f3e6c5;
+  font-family: "Barlow Condensed", sans-serif;
+}
+html:not([data-game-screen="dungeon"]):not([data-game-screen="playground"])
+  body::before {
+  content: "";
+  position: fixed;
+  inset: 8px;
+  border: 1px solid #b28950;
+  outline: 2px solid #25132e;
+  box-shadow:
+    inset 0 0 0 3px #0c0919,
+    inset 0 0 0 4px #684767,
+    inset 0 0 80px #080315;
+  pointer-events: none;
+  z-index: 90;
+}
+html:not([data-game-screen="dungeon"]) nav[aria-label="Game navigation"] {
+  position: fixed;
+  left: 26px;
+  bottom: 22px;
+  right: 26px;
+  z-index: 20;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid #97764a;
+  background: linear-gradient(#211330ee, #0b0819f5);
+  font-size: 16px;
+  box-shadow:
+    0 0 0 2px #090613,
+    0 0 0 3px #60405c;
+}
+html[data-game-screen="home"] nav[aria-label="Game navigation"] {
+  display: none;
+}
+html:not([data-game-screen="dungeon"]) nav[aria-label="Game navigation"] > a {
+  padding: 4px 15px;
+  border-right: 1px solid #6e4f53;
+}
+.game-title-screen {
+  position: relative;
+  min-height: 100dvh;
+  overflow: hidden;
+  background:
+    linear-gradient(90deg, #0e0627aa, transparent 47%),
+    url("/assets/interface/citadel.png") center/cover;
+}
+.game-wordmark {
+  position: absolute;
+  top: 7%;
+  left: 6%;
+  text-align: center;
+  color: #ffe79c;
+  filter: drop-shadow(0 4px 2px #09020e);
+}
+.game-wordmark span {
+  font:
+    600 22px Cinzel,
+    serif;
+}
+.game-wordmark h1 {
+  font:
+    700 clamp(36px, 4.2vw, 75px)/0.98 Cinzel,
+    serif;
+  letter-spacing: -3px;
+  text-shadow:
+    2px 2px #4a214f,
+    -1px -1px #fff1b3;
+}
+.game-wordmark i {
+  display: block;
+  font-size: 30px;
+  color: #c873ff;
+}
+.game-main-menu {
+  position: absolute;
+  left: 6%;
+  top: 37%;
+  width: 240px;
+  display: grid;
+  gap: 9px;
+}
+.game-main-menu a,
+.game-profile-shortcut,
+.game-expedition-plaque {
+  background: linear-gradient(120deg, #21132ef5, #100b1eea);
+  border: 1px solid #c29b56;
+  box-shadow:
+    inset 0 0 0 2px #1e0d31,
+    0 0 0 2px #0b0713,
+    0 5px 12px #0008;
+  color: #f5d68c;
+}
+.game-main-menu a {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  min-height: 47px;
+  padding: 8px 20px;
+  font-size: 23px;
+  font-weight: 600;
+  clip-path: polygon(
+    9px 0,
+    calc(100% - 10px) 0,
+    100% 50%,
+    calc(100% - 10px) 100%,
+    9px 100%,
+    0 50%
+  );
+}
+.game-main-menu a:hover {
+  background: linear-gradient(90deg, #6d2a9a, #281138);
+  color: #fff3c0;
+}
+.game-main-menu .game-menu-primary {
+  background: linear-gradient(#fff2a2, #ffc52f 55%, #cb7910);
+  color: #251224;
+  text-shadow: 0 1px #ffeeb5;
+  box-shadow: 0 0 25px #ffc64355;
+}
+.game-profile-shortcut {
+  position: absolute;
+  right: 4%;
+  top: 5%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 18px 5px 5px;
+  font-size: 22px;
+}
+.game-profile-shortcut img {
+  width: 50px;
+}
+.game-expedition-plaque {
+  position: absolute;
+  bottom: 9%;
+  right: 4%;
+  padding: 18px 26px;
+}
+.game-expedition-plaque span {
+  font:
+    600 19px Cinzel,
+    serif;
+}
+.game-expedition-plaque p {
+  color: #c6b1ce;
+}
+.game-title-screen footer {
+  position: absolute;
+  bottom: 3%;
+  width: 100%;
+  text-align: center;
+  color: #ffe68b;
+  font-size: 21px;
+  text-shadow: 0 2px 3px #000;
+}
+.game-window {
+  position: relative;
+  margin: 25px auto 100px;
+  width: calc(100% - 60px);
+  max-width: 1500px;
+  min-height: calc(100dvh - 125px);
+  padding: 24px 30px;
+  background:
+    linear-gradient(120deg, #110b22f5, #100b20e8),
+    url("/assets/interface/citadel.png") center/cover;
+  border: 2px solid #d0a55b;
+  outline: 3px double #664577;
+  box-shadow:
+    inset 0 0 0 5px #080615,
+    0 12px 70px #000a;
+}
+.game-window::before,
+.game-window::after {
+  content: "✧";
+  position: absolute;
+  top: -18px;
+  font-size: 38px;
+  color: #f8d593;
+  text-shadow: 0 0 9px #a43bff;
+  left: -13px;
+}
+.game-window::after {
+  left: auto;
+  right: -13px;
+}
+.game-window-header {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  border-bottom: 1px solid #96704c;
+  padding: 0 0 18px;
+  margin-bottom: 20px;
+}
+.game-window-header > div:first-child {
+  margin-right: auto;
+}
+.game-window-header h1 {
+  font:
+    600 29px Cinzel,
+    serif;
+  color: #ffe6a0;
+  text-transform: uppercase;
+}
+.game-window-detail {
+  font-size: 15px;
+  color: #bca7c7;
+  margin-top: 4px;
+}
+.game-close {
+  width: 37px;
+  height: 37px;
+  display: grid;
+  place-items: center;
+  font: 32px/1 serif;
+  border: 2px solid #e5bc73;
+  color: #ffe78e;
+  background: #22152d;
+  flex-shrink: 0;
+}
+html:not([data-game-screen="dungeon"]) .action {
+  border-radius: 2px;
+  border: 1px solid #d1a959;
+  background: linear-gradient(#3a2549, #191025);
+  box-shadow: inset 0 0 0 2px #110a1d;
+  color: #ffe6a1;
+  font-family: "Barlow Condensed", sans-serif;
+  font-size: 18px;
+  font-weight: 600;
+  padding: 8px 20px;
+}
+html:not([data-game-screen="dungeon"]) .action[aria-pressed="true"],
+html:not([data-game-screen="dungeon"]) .action:hover {
+  background: linear-gradient(#a64af8, #491694);
+  color: white;
+  box-shadow: inset 0 0 10px #f0c2ff77;
+}
+.game-window article,
+.game-window section.border,
+.game-window .rounded-xl {
+  border-radius: 2px !important;
+  border-color: #8e6653;
+  background: linear-gradient(140deg, #26123edb, #100b20f2);
+  box-shadow: inset 0 0 0 2px #090615;
+}
+.game-window input,
+.game-window select {
+  background: #100b21;
+  border: 1px solid #87604f;
+  border-radius: 2px;
+  color: #f1dfb9;
+}
+html[data-game-screen="store"] [data-testid="store-item"] {
+  position: relative;
+  padding: 18px;
+  text-align: center;
+  overflow: hidden;
+  min-height: 290px;
+  background:
+    radial-gradient(ellipse at 50% 15%, #69219a88, transparent 65%),
+    linear-gradient(#160b28, #0c0717);
+}
+html[data-game-screen="store"] [data-testid="store-item"] > div:first-child {
+  float: none;
+  margin: 0 auto 12px;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 120px;
+  border: 0;
+  background: transparent;
+}
+html[data-game-screen="store"]
+  [data-testid="store-item"]
+  > div:first-child
+  > div {
+  transform: scale(1.3);
+}
+html[data-game-screen="store"] [data-testid="store-item"] h2 {
+  font-size: 23px;
+}
+html[data-game-screen="store"] [data-testid="store-item"] .action {
+  background: linear-gradient(#ffe48c, #e8a220);
+  color: #211024;
+}
+html[data-game-screen="settings"] .game-window > div {
+  gap: 20px;
+}
+html[data-game-screen="settings"] .game-window label {
+  font-size: 18px;
+}
+html[data-game-screen="settings"] input[type="range"] {
+  accent-color: #b957ff;
+}
+
+html[data-game-screen="quests"] .game-window article {
+  border-left: 4px solid #c69b57;
+}
+html[data-game-screen="profile"] .game-window {
+  max-width: 1100px;
+}
+.game-lobby {
+  position: relative;
+  min-height: calc(100dvh - 100px);
+  margin: 20px 30px 100px;
+  padding: 24px;
+  border: 2px solid #c99f5e;
+  background:
+    linear-gradient(#10071d33, #10071d11 50%, #0d071ed9),
+    url("/assets/interface/citadel.png") center/cover;
+}
+.game-lobby h1 {
+  font:
+    600 28px Cinzel,
+    serif;
+  color: #ffe7a0;
+}
+.game-lobby > section > div:first-child {
+  max-width: 430px;
+  padding: 12px;
+  background: #100b1cdd;
+  border-radius: 0;
+}
+.game-lobby ul[aria-label="Team roster"] {
+  margin: 50px auto 25px;
+  max-width: 1000px;
+  gap: 18px;
+}
+.game-lobby ul[aria-label="Team roster"] li {
+  background: #160c25aa;
+  text-align: center;
+  border: 1px solid #866142;
+  border-radius: 0;
+  padding: 10px;
+  position: relative;
+}
+.lobby-wizard {
+  width: 192px;
+  height: 192px;
+  max-width: 100%;
+  margin: auto;
+  background-size: 800% 400%;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 0 12px var(--wizard-glow));
+}
+.game-lobby [data-testid="party-empty"] {
+  display: grid;
+  place-items: center;
+  min-height: 260px;
+  opacity: 0.65;
+}
+.game-lobby > .grid {
+  background: #10091fde;
+  padding: 20px;
+  border: 1px solid #927051;
+}
+.game-window progress {
+  accent-color: #ad45ff;
+}
+@media (max-width: 700px) {
+  .game-window {
+    width: calc(100% - 28px);
+    padding: 18px 14px;
+    margin-top: 14px;
+  }
+  .game-window-header h1 {
+    font-size: 22px;
+  }
+  .game-window-detail {
+    max-width: 240px;
+  }
+  .game-main-menu {
+    left: 6%;
+    width: 200px;
+    top: 35%;
+  }
+  .game-wordmark {
+    top: 9%;
+  }
+  .game-expedition-plaque {
+    display: none;
+  }
+  .game-profile-shortcut {
+    right: 6%;
+    font-size: 16px;
+  }
+  .game-lobby {
+    margin: 14px 14px 120px;
+    padding: 15px;
+  }
+  .lobby-wizard {
+    width: 128px;
+    height: 128px;
+  }
+  html:not([data-game-screen="dungeon"]) nav[aria-label="Game navigation"] {
+    font-size: 13px;
+    left: 15px;
+    right: 15px;
+    gap: 2px;
+  }
+  html:not([data-game-screen="dungeon"]) nav[aria-label="Game navigation"] > a {
+    padding: 3px 8px;
+  }
+}
+
+.inventory-spell-art {
+  display: block;
+  width: 60px;
+  height: 60px;
+  background-image: url("/assets/raid/abilities.webp");
+  border: 2px solid #d3af6b;
+  box-shadow:
+    0 0 0 2px #100a1d,
+    0 0 15px #7d20ab55;
+  grid-row: span 2;
+}
+html[data-game-screen="vault"] .game-window > div.grid {
+  grid-template-columns: minmax(230px, 0.8fr) minmax(330px, 1.2fr);
+}
+html[data-game-screen="vault"] section:first-child > div.my-6 {
+  min-height: 300px;
+  background: radial-gradient(
+    ellipse at 50% 78%,
+    #833cf777,
+    #130b25 65%
+  ) !important;
+}
+html[data-game-screen="vault"] section:first-child > div.my-6 > div {
+  transform: scale(1.4);
+  filter: drop-shadow(0 0 13px #6f23b8);
+}
+.game-account-portrait {
+  float: left;
+  width: 135px;
+  margin: 14px 24px 15px 0;
+  border: 2px solid #cda458;
+  box-shadow:
+    0 0 0 4px #241233,
+    0 0 25px #8215c677;
+}
+html[data-game-screen="profile"] dl > div {
+  border-color: #81603d;
+  background: #160d24;
+}
+html[data-game-screen="profile"] dd {
+  color: #f9dc8d !important;
+  font-size: 27px !important;
+}
+html[data-game-screen="quests"] section[aria-label] > div:first-child {
+  border-bottom: 1px solid #6b445c;
+  padding-bottom: 10px;
+}
+html[data-game-screen="quests"] article {
+  position: relative;
+  padding-left: 70px !important;
+}
+html[data-game-screen="quests"] article::before {
+  content: "✦";
+  position: absolute;
+  left: 16px;
+  top: 24px;
+  width: 38px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  font-size: 28px;
+  color: #eac56f;
+  background: linear-gradient(#67318e, #20112f);
+  border: 2px solid #c7a15e;
+}
+
+@media (max-width: 700px) {
+  html[data-game-screen="vault"] .game-window > div.grid {
+    grid-template-columns: 1fr;
+  }
+}
+.lobby-selected-hero {
+  position: absolute;
+  left: 48%;
+  bottom: 22%;
+  transform: translateX(-50%);
+  display: grid;
+  justify-items: center;
+  z-index: 2;
+}
+.lobby-hero-art {
+  width: 288px;
+  height: 288px;
+  background-size: 800% 400%;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 0 20px #a74cff);
+}
+.lobby-selected-hero > a {
+  background: #170c29e8;
+  padding: 7px 20px;
+  border: 1px solid #bc9255;
+  color: #ffe6ac;
+  font-size: 20px;
+}
+.lobby-mode-panel {
+  position: absolute;
+  right: 4%;
+  bottom: 9%;
+  width: 300px;
+  padding: 20px;
+  background: linear-gradient(#28123dea, #10091ef5);
+  border: 2px solid #c09a5f;
+  box-shadow:
+    inset 0 0 0 3px #130a22,
+    0 8px 30px #0009;
+  z-index: 3;
+}
+.lobby-mode-panel h2 {
+  font:
+    600 21px Cinzel,
+    serif;
+  color: #ffe299;
+  margin-bottom: 14px;
+}
+.lobby-mode-buttons {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 15px;
+}
+.lobby-mode-buttons button {
+  flex: 1;
+  padding: 9px;
+  border: 1px solid #8c675a;
+  background: #10091d;
+  color: #cbb9d6;
+}
+.lobby-mode-buttons button[aria-pressed="true"] {
+  background: linear-gradient(#963cd0, #421569);
+  color: #fff0b6;
+  border-color: #d1a45c;
+}
+.lobby-mode-panel select {
+  display: block;
+  width: 100%;
+  margin: 5px 0 16px;
+  background: #10091d;
+  border: 1px solid #8e6854;
+  padding: 8px;
+}
+.lobby-mode-panel .lobby-enter {
+  display: block;
+  text-align: center;
+  background: linear-gradient(#ffe392, #e6a121);
+  color: #291326;
+}
+html[data-game-screen="store"]
+  [data-testid="store-item"]
+  > .spell-preview:first-child {
+  height: 210px;
+  display: block;
+  margin: 0 0 12px;
+}
+.spell-preview canvas {
+  width: 100%;
+  height: 180px;
+  object-fit: contain;
+  filter: drop-shadow(0 0 10px #a158ff55);
+}
+.spell-preview button {
+  padding: 4px 14px;
+  color: #e9cbff;
+  border: 1px solid #794e9e;
+  background: #241137;
+  font-size: 15px;
+}
+.solo-dungeon {
+  position: fixed;
+  inset: 0;
+  background: #100b18;
+  overflow: hidden;
+}
+.solo-dungeon > header {
+  position: absolute;
+  top: 20px;
+  right: 130px;
+  z-index: 8;
+  margin: 0;
+}
+.solo-dungeon > header > div {
+  display: none;
+}
+.solo-dungeon > div {
+  border: 0;
+  border-radius: 0;
+  width: 100%;
+  height: 100%;
+}
+.solo-dungeon [data-testid="dungeon-stage"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+}
+.solo-dungeon nav[aria-label="Selected wizard"] {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  z-index: 8;
+  border: 1px solid #bb975d;
+  background: linear-gradient(#271432ec, #100b1ded);
+  min-width: 220px;
+  padding: 8px 16px;
+}
+.solo-dungeon [data-testid="active-wizard"] {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font:
+    600 19px Cinzel,
+    serif;
+}
+.solo-portrait {
+  width: 62px;
+  height: 62px;
+  border: 1px solid #c9a262;
+}
+.solo-dungeon > div > p {
+  position: absolute;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 8;
+  border: 1px solid #916a45;
+  background: #170e25df;
+  width: max-content;
+  max-width: 85%;
+  font-size: 14px;
+  padding: 8px 18px;
+}
+.solo-dungeon section[aria-label="Dungeon debug"] {
+  position: absolute;
+  bottom: 65px;
+  left: 20px;
+  z-index: 15;
+  max-height: 55vh;
+  overflow: auto;
+}
+html[data-game-screen="solo"] body::before {
+  display: none;
+}
+html[data-game-screen="solo"] .raid-tools {
+  z-index: 20;
+}
+
+@media (max-width: 850px) {
+  .lobby-hero-art {
+    width: 192px;
+    height: 192px;
+  }
+  .lobby-selected-hero {
+    left: 62%;
+    bottom: 39%;
+  }
+  .lobby-mode-panel {
+    width: 260px;
+    right: 4%;
+    bottom: 8%;
+  }
+  .solo-dungeon > header {
+    top: auto;
+    bottom: 65px;
+    right: 20px;
+  }
+}
+html[data-game-screen="characters"] [data-testid^="wizard-preview-"],
+.lobby-hero-art,
+.lobby-wizard {
+  clip-path: inset(0 0 13% 0);
+}
+html[data-game-screen="store"]
+  [data-testid="store-item"]
+  > .spell-preview:first-child {
+  background: radial-gradient(ellipse at center, #52217766, transparent 70%);
+}
+.lobby-selected-hero {
+  bottom: 19%;
+  left: 49%;
+}
+.lobby-hero-display {
+  position: relative;
+  display: block;
+  width: clamp(260px, 29vw, 430px);
+  height: clamp(340px, 44vh, 530px);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  isolation: isolate;
+  cursor: pointer;
+  outline-offset: 5px;
+}
+.lobby-hero-display:focus-visible {
+  outline: 2px solid #ffe39c;
+}
+.hero-illustration {
+  position: absolute;
+  inset: 0;
+  background-image: url("/assets/interface/lobby-wizards.png");
+  background-size: 400% 200%;
+  background-position: var(--hero-column) var(--hero-row);
+  background-repeat: no-repeat;
+  filter: drop-shadow(0 4px 5px #080413)
+    drop-shadow(0 0 12px color-mix(in srgb, var(--hero-color) 35%, transparent));
+  transform-origin: 50% 87%;
+  animation: hero-breathe 4s ease-in-out infinite;
+  z-index: 2;
+}
+.hero-floor-shadow {
+  position: absolute;
+  bottom: 6%;
+  left: 24%;
+  width: 52%;
+  height: 8%;
+  border-radius: 50%;
+  background: #100620bb;
+  filter: blur(7px);
+}
+.hero-rune-ring {
+  position: absolute;
+  bottom: 4%;
+  left: 15%;
+  width: 70%;
+  height: 13%;
+  border-radius: 50%;
+  border: 2px solid var(--hero-color);
+  box-shadow:
+    0 0 12px var(--hero-color),
+    inset 0 0 15px var(--hero-color);
+  opacity: 0.65;
+  animation: hero-ring 3s ease-in-out infinite;
+}
+.hero-rune-ring::after {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border: 1px dashed #f6de9a;
+  border-radius: 50%;
+}
+.hero-spell-orb {
+  position: absolute;
+  top: 31%;
+  left: 13%;
+  z-index: 3;
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  font-size: 38px;
+  color: #fff4cf;
+  text-shadow:
+    0 0 7px white,
+    0 0 17px var(--hero-color),
+    0 0 30px var(--hero-color);
+  animation: hero-orb 2.5s ease-in-out infinite;
+}
+.hero-mote {
+  position: absolute;
+  left: calc(22% + var(--mote) * 11%);
+  bottom: 15%;
+  width: 4px;
+  height: 4px;
+  background: #fff2cb;
+  box-shadow: 0 0 9px var(--hero-color);
+  border-radius: 50%;
+  animation: hero-mote 3.6s linear infinite;
+  animation-delay: calc(var(--mote) * -0.6s);
+  z-index: 3;
+  pointer-events: none;
+}
+.hero-cast-wave {
+  position: absolute;
+  inset: 15%;
+  border: 3px solid var(--hero-color);
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 4;
+}
+.hero-action-hint {
+  position: absolute;
+  bottom: -3%;
+  left: 0;
+  right: 0;
+  color: #f2dfbe;
+  font:
+    14px "Barlow Condensed",
+    sans-serif;
+  text-shadow: 0 2px 3px #000;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.lobby-hero-display:hover .hero-action-hint,
+.lobby-hero-display:focus-visible .hero-action-hint {
+  opacity: 1;
+}
+.lobby-selected-hero > a {
+  margin-top: 14px;
+  position: relative;
+  z-index: 5;
+}
+.is-casting .hero-illustration {
+  animation: hero-cast 1.3s ease-in-out;
+}
+.is-casting .hero-cast-wave {
+  animation: hero-wave 1.3s ease-out;
+}
+.is-casting .hero-spell-orb {
+  animation: hero-orb-cast 1.3s ease-in-out;
+}
+@keyframes hero-breathe {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-0.6deg);
+  }
+  50% {
+    transform: translateY(-5px) rotate(0.6deg);
+  }
+}
+@keyframes hero-ring {
+  50% {
+    opacity: 0.9;
+    transform: scale(1.06);
+  }
+}
+@keyframes hero-orb {
+  50% {
+    transform: translateY(-7px) scale(1.12);
+  }
+}
+@keyframes hero-mote {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: translateY(-170px);
+    opacity: 0;
+  }
+}
+@keyframes hero-cast {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  30% {
+    transform: rotate(-5deg) scale(0.98);
+  }
+  55% {
+    transform: rotate(3deg) scale(1.04);
+  }
+}
+@keyframes hero-wave {
+  0% {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  35% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.8);
+  }
+}
+@keyframes hero-orb-cast {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(2.2);
+    filter: brightness(1.8);
+  }
+  65% {
+    transform: translate(35px, -35px) scale(1.4);
+  }
+}
+.lobby-hero-display[data-reduced-motion="true"] * {
+  animation: none !important;
+}
+.lobby-hero-display[data-reduced-motion="true"].is-casting .hero-spell-orb {
+  filter: brightness(1.7);
+}
+@media (prefers-reduced-motion: reduce) {
+  .lobby-hero-display * {
+    animation: none !important;
+  }
+}
+@media (max-width: 850px) {
+  .lobby-selected-hero {
+    left: 61%;
+    bottom: 40%;
+  }
+  .lobby-hero-display {
+    width: 220px;
+    height: 290px;
+  }
+}
+/* Lobby illustrations have square atlas cells and retain their native proportions. */
+.lobby-hero-display {
+  width: clamp(280px, 32vw, 440px);
+  height: auto;
+  aspect-ratio: 1;
+}
+.hero-illustration {
+  inset: 0;
+}
+.hero-floor-shadow {
+  bottom: 0;
+}
+.hero-rune-ring {
+  bottom: -2%;
+}
+.hero-action-hint {
+  bottom: -7%;
+}
+.lobby-selected-hero > a {
+  margin-top: 34px;
+}
+@media (max-width: 850px) {
+  .lobby-hero-display {
+    width: 250px;
+    height: 250px;
+  }
+}
+.hero-illustration {
+  clip-path: inset(1px);
+}
+.hero-spell-orb {
+  left: 18%;
+  top: 27%;
+}
+.pixel-proof {
+  position: fixed;
+  inset: 0;
+  background: #100b18;
+  z-index: 100;
+}
+.pixel-proof-stage {
+  position: absolute;
+  inset: 0;
+}
+.pixel-proof canvas {
+  image-rendering: pixelated;
+}
+.pixel-proof aside {
+  position: absolute;
+  top: 12px;
+  left: 16px;
+  padding: 12px;
+  background: #100b18ed;
+  border: 1px solid #9a7953;
+  color: #eee0bd;
+  font:
+    16px "Barlow Condensed",
+    sans-serif;
+}
+.pixel-proof aside strong {
+  margin-left: 25px;
+}
+.pixel-proof aside p {
+  margin: 6px 0 0;
+}
+
+/* Shared 12-column directional wizard sheets, also used by gameplay. */
+.lobby-wizard {
+  width: 128px;
+  height: 160px;
+  background-size: 1200% 400%;
+  background-repeat: no-repeat;
+  clip-path: none;
+}
+html[data-game-screen="characters"] [data-testid^="wizard-preview-"],
+.lobby-wizard {
+  clip-path: none;
+}
+.lobby-hero-display.wizard-sprite-stage {
+  width: 256px;
+  height: 320px;
+  aspect-ratio: auto;
+  padding: 0;
+}
+.wizard-sprite-stage > div {
+  width: 256px;
+  height: 320px;
+}
+.wizard-sprite-stage canvas {
+  image-rendering: pixelated;
+}

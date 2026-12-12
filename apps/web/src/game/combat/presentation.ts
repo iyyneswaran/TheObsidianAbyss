@@ -1,11 +1,18 @@
+import { preloadEnemyArt, createEnemySprite, animateEnemy } from "./enemyArt";
 import Phaser from "phaser";
+import { createCastArt } from "./castArt";
+import {
+  enemyArt,
+  enemyArtId,
+  type EnemyMotion,
+  type OverlordClip,
+} from "@obsidian/game-assets";
 import { audio, combatCue } from "../../audio/sound";
 import { preferences, gameInput, keyName } from "../../settings/preferences";
 import { combatEffects, type PixelFxAtlas } from "@obsidian/game-assets";
 import {
   alternatives,
   center,
-  enemyAppearances,
   loadouts,
   type AbilitySlot,
   type CombatClass,
@@ -28,12 +35,6 @@ const sharedEffects = [
   "spawn/summon-rise",
   "explosions/big-explosion",
 ];
-const facingRows: Record<string, number> = {
-  down: 0,
-  up: 1,
-  left: 2,
-  right: 3,
-};
 const directional = new Set([
   "fire/fire-breath",
   "fire/flamethrower",
@@ -47,6 +48,10 @@ export function preloadCombat(
   classes: Iterable<CombatClass>,
 ) {
   const base = import.meta.env.BASE_URL;
+  scene.load.spritesheet("raid-magic", base + "assets/raid/magic.webp", {
+    frameWidth: 128,
+    frameHeight: 128,
+  });
   const ids = new Set(sharedEffects);
   for (const wizard of classes) {
     for (const { fx } of Object.values(loadouts[wizard].abilities)) ids.add(fx);
@@ -61,12 +66,7 @@ export function preloadCombat(
       base + asset.metadataPath,
     );
   }
-  for (const kind of enemyAppearances)
-    scene.load.spritesheet(
-      "combat:" + kind,
-      base + `assets/monsters/${kind}.png`,
-      { frameWidth: 48, frameHeight: 48 },
-    );
+  preloadEnemyArt(scene);
 }
 
 export function createCombatPresentation(
@@ -76,6 +76,7 @@ export function createCombatPresentation(
   depthAt: (y: number) => number,
 ) {
   const camera = scene.cameras.main;
+  const paintCast = createCastArt(scene);
   const gate = center(map.zones.find(({ kind }) => kind === "boss_gate")!);
   const warnings = scene.add.graphics().setDepth(68);
   const bars = scene.add.graphics().setDepth(89);
@@ -83,7 +84,16 @@ export function createCombatPresentation(
   const shots = new Map<string, Phaser.GameObjects.Sprite>();
   const effects = new Set<Phaser.GameObjects.Sprite>();
   const floats = new Set<Phaser.GameObjects.Text>();
+  const tags = new Map<string, Phaser.GameObjects.Text>();
+  const sigil = scene.add.graphics().setDepth(32);
   const recentHits = new Map<string, number>();
+  const attacks = new Map<string, number>();
+  let bossPose: { clip: OverlordClip; start: number; duration: number } = {
+    clip: "idle",
+    start: 0,
+    duration: 0,
+  };
+  const bossRoles = new Set<string>();
   let lastEvent = 0;
   let renderedFx = 0;
   let lastFx = "";
@@ -105,7 +115,7 @@ export function createCombatPresentation(
     const sprite = scene.add
       .sprite(x, y, key, atlas.frames[first]!.filename)
       .setOrigin(pivot[0] / frameSize[0], pivot[1] / frameSize[1])
-      .setScale(projectile ? 0.85 : id === "ice/frost-nova" ? 0.88 : 1.45)
+      .setScale(projectile ? 1.2 : id === "ice/frost-nova" ? 1 : 1.8)
       .setDepth(projectile ? 85 : 87);
     if (projectile || directional.has(id)) sprite.setRotation(angle);
     if (projectile) return sprite;
@@ -116,7 +126,9 @@ export function createCombatPresentation(
         duration: Math.min(1550, Math.max(380, atlas.frames.length * 16)),
       });
     }
-    if (effects.size >= 32) {
+    if (
+      effects.size >= { low: 10, medium: 20, high: 32 }[preferences().quality]
+    ) {
       const oldest = effects.values().next().value;
       if (oldest) {
         effects.delete(oldest);
@@ -138,6 +150,82 @@ export function createCombatPresentation(
   const play = (event: CombatEvent) => {
     if (event.id <= lastEvent) return;
     lastEvent = event.id;
+    if (
+      event.source &&
+      (event.kind === "cast" ||
+        (bossRoles.has(event.source) && event.kind === "impact"))
+    ) {
+      paintCast(
+        event,
+        party.world?.players.get(event.source) ??
+          party.world?.combat.enemies.get(event.source),
+      );
+    }
+    if (
+      event.source &&
+      ["cast", "warning", "projectile", "impact"].includes(event.kind)
+    )
+      attacks.set(event.source, scene.time.now + (event.duration ?? 450));
+    let clip: OverlordClip | undefined;
+    if (event.kind === "phase") clip = "phase";
+    else if (
+      event.kind === "damage" &&
+      event.target &&
+      bossRoles.has(event.target)
+    )
+      clip = "hit";
+    else if (event.fx === "spawn/summon-rise" && party.world?.combat.phase)
+      clip = "summon";
+    else if (event.source && bossRoles.has(event.source)) {
+      if (event.kind === "teleport") {
+        const old = monsters.get(event.source);
+        if (old && !preferences().reducedMotion) {
+          const echo = scene.add
+            .sprite(old.x, old.y, old.texture.key, old.frame.name)
+            .setOrigin(old.originX, old.originY)
+            .setScale(old.scaleX, old.scaleY)
+            .setDepth(old.depth);
+          scene.tweens.add({
+            targets: echo,
+            alpha: 0,
+            duration: 230,
+            onComplete: () => echo.destroy(),
+          });
+        }
+        clip = "arrival";
+      } else if (event.kind === "warning") clip = "charge";
+      else if (event.fx === "arcane/arcane-beam") clip = "release";
+      else if (event.fx === "shadow/soul-drain") clip = "drain";
+      else if (event.kind === "projectile" || event.kind === "impact")
+        clip = "projectile";
+    }
+    if (clip)
+      bossPose = {
+        clip,
+        start: scene.time.now,
+        duration: event.duration ?? (clip === "hit" ? 145 : 580),
+      };
+    if (event.kind === "death" && event.target && monsters.has(event.target)) {
+      const old = monsters.get(event.target)!;
+      const death = createEnemySprite(
+        scene,
+        String(old.getData("enemyArt")),
+        event.x,
+        event.y,
+      ).setDepth(depthAt(event.y));
+      animateEnemy(
+        scene,
+        death,
+        String(old.getData("facing") ?? "down"),
+        "death",
+      );
+      scene.tweens.add({
+        targets: death,
+        alpha: 0,
+        duration: 760,
+        onComplete: () => death.destroy(),
+      });
+    }
     const distance = Math.hypot(
       camera.midPoint.x - event.x,
       camera.midPoint.y - event.y,
@@ -166,8 +254,8 @@ export function createCombatPresentation(
     if (!prefs.numbers || floats.size >= 26) return;
     const healing = event.kind === "heal";
     const message = scene.add
-      .text(event.x, event.y - 27, (healing ? "+" : "âˆ’") + event.amount, {
-        fontFamily: "monospace",
+      .text(event.x, event.y - 27, (healing ? "+" : "−") + event.amount, {
+        fontFamily: "Georgia",
         fontSize: "12px",
         fontStyle: "bold",
         color: healing ? "#9ffbb9" : "#ffe4b1",
@@ -197,6 +285,26 @@ export function createCombatPresentation(
     if (pointer.button === 0) ability("BASIC", pointer);
   };
   scene.input.on("pointerdown", pointerDown);
+  let lastWorldAim: { x: number; y: number } | undefined;
+  const trackAim = (pointer: Phaser.Input.Pointer) => {
+    if (scene.game.canvas.matches(":hover"))
+      lastWorldAim = camera.getWorldPoint(pointer.x, pointer.y);
+  };
+  scene.input.on("pointermove", trackAim);
+  const castFromBar = (event: Event) => {
+    const member = party.world?.players.get(party.getSnapshot().playerId);
+    if (!member) return;
+    const target = lastWorldAim ?? {
+      x:
+        member.x +
+        (member.facing === "left" ? -80 : member.facing === "right" ? 80 : 0),
+      y:
+        member.y +
+        (member.facing === "up" ? -80 : member.facing === "down" ? 80 : 0),
+    };
+    party.cast((event as CustomEvent<AbilitySlot>).detail, target.x, target.y);
+  };
+  window.addEventListener("raid-cast", castFromBar);
   const keyDown = (event: KeyboardEvent) => {
     if (!gameInput(event)) return;
     const key = keyName(event),
@@ -219,6 +327,8 @@ export function createCombatPresentation(
   };
   scene.input.keyboard!.on("keydown", keyDown);
   scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+    scene.input.off("pointermove", trackAim);
+    window.removeEventListener("raid-cast", castFromBar);
     scene.input.off("pointerdown", pointerDown);
     scene.input.keyboard?.off("keydown", keyDown);
   });
@@ -252,6 +362,35 @@ export function createCombatPresentation(
       for (const event of party.combatEvents) play(event);
       const data = world.combat;
       const mix = 1 - Math.exp(-delta / 66);
+      sigil.clear();
+      if (data.phase) {
+        const king = [...data.enemies.values()].find(
+          (e) => e.kind === "overlord",
+        );
+        if (king) {
+          const t =
+            preferences().reducedMotion || preferences().quality === "low"
+              ? 0
+              : scene.time.now / 2600;
+          for (const radius of [
+            64 + data.phase * 4,
+            79 + data.phase * 4,
+            82 + data.phase * 4,
+          ]) {
+            sigil
+              .lineStyle(0.8, 0xe087ff, 0.32 + data.phase * 0.13)
+              .strokeEllipse(king.x, king.y, radius * 2, radius * 0.83);
+          }
+          for (let i = 0; i < 12; i++) {
+            const a = (i * Math.PI) / 6 + t;
+            const x = king.x + Math.cos(a) * 80,
+              y = king.y + Math.sin(a) * 33;
+            sigil
+              .lineStyle(1, 0xf9aaff, 0.75)
+              .strokeTriangle(x - 2, y, x + 2, y, x, y - 3);
+          }
+        }
+      }
       warnings.clear();
       bars.clear();
       for (const [id, till] of recentHits)
@@ -298,14 +437,13 @@ export function createCombatPresentation(
             ),
             boss ? 4 : 1,
           );
-          sprite = scene.add
-            .sprite(
-              enemy.x,
-              enemy.y,
-              "combat:" + (enemy.appearance || enemy.kind),
-            )
-            .setOrigin(0.5, 0.91)
-            .setScale(boss ? 1.85 : enemy.kind === "servant" ? 0.8 : 1);
+          sprite = createEnemySprite(
+            scene,
+            enemy.appearance || enemy.kind,
+            enemy.x,
+            enemy.y,
+          );
+          if (boss) bossRoles.add(id);
           if (enemy.kind === "illusion") sprite.setAlpha(0.6);
           monsters.set(id, sprite);
         }
@@ -313,18 +451,31 @@ export function createCombatPresentation(
         const smoothing = moved > 90 ? 1 : mix;
         sprite.x += (enemy.x - sprite.x) * smoothing;
         sprite.y += (enemy.y - sprite.y) * smoothing;
-        const walk = enemy.moving && Math.floor(scene.time.now / 135) % 2;
-        sprite.setFrame(
-          (facingRows[enemy.facing] ?? 0) * 2 + Number(walk || 0),
-        );
+        let motion: EnemyMotion = enemy.moving ? "walk" : "idle";
+        if ((attacks.get(id) ?? 0) > scene.time.now) motion = "attack";
+        else attacks.delete(id);
+        if (boss && scene.time.now - bossPose.start < bossPose.duration) {
+          motion =
+            bossPose.clip === "hit"
+              ? "hit"
+              : ["projectile", "release"].includes(bossPose.clip)
+                ? "attack"
+                : "cast";
+        }
+        if (recentHits.has(id)) motion = "hit";
+        sprite.setData("facing", enemy.facing);
+        animateEnemy(scene, sprite, enemy.facing, motion);
+        if (enemy.statuses.includes("Frozen")) sprite.anims.pause();
+        else sprite.anims.resume();
         const depth = depthAt(sprite.y);
         if (sprite.depth !== depth) sprite.setDepth(depth);
-        if (recentHits.has(id)) sprite.setTintFill(0xffe5dc);
+        if (recentHits.has(id)) sprite.setTint(0xffc2d5);
         else if (enemy.statuses.includes("Frozen")) sprite.setTint(0x96dbff);
         else sprite.clearTint();
         healthBar(
           sprite.x,
-          sprite.y - (boss ? 81 : 47),
+          sprite.y -
+            enemyArt[enemyArtId(enemy.appearance || enemy.kind)].barHeight,
           boss ? 74 : 32,
           enemy.hp / enemy.maxHp,
           boss ? 0xc668c7 : 0xdc6b85,
@@ -358,12 +509,32 @@ export function createCombatPresentation(
           .fillStyle(projectile.hostile ? 0xfb7bab : 0xffc280, 0.86)
           .fillCircle(projectile.x, projectile.y - 10, 2);
       });
-      const localId = party.getSnapshot().playerId;
+      for (const [id, tag] of tags)
+        if (world.players.get(id)?.life !== "ALIVE") {
+          tag.destroy();
+          tags.delete(id);
+        }
+
       world.players.forEach((player, id) => {
         if (player.life === "DEAD" || !player.maxHp) return;
         if (recentHits.has(id))
           bars.fillStyle(0xee6963, 0.4).fillCircle(player.x, player.y - 12, 12);
-        if (id !== localId || player.hp < player.maxHp)
+        let tag = tags.get(id);
+        if (!tag) {
+          tag = scene.add
+            .text(0, 0, "P" + (player.slot + 1), {
+              fontFamily: "Georgia",
+              fontSize: "8px",
+              color: "#ffedb7",
+              backgroundColor: "#301b41",
+              padding: { x: 2, y: 0 },
+            })
+            .setOrigin(0.5, 1)
+            .setDepth(90);
+          tags.set(id, tag);
+        }
+        tag.setPosition(player.x, player.y - 54);
+        if (player.maxHp)
           healthBar(
             player.x,
             player.y - 48,

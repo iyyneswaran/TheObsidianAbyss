@@ -2,11 +2,11 @@
 
 ## Wizard sprites
 
-The seven original provisional wizard sheets live in `apps/web/public/assets/characters/`. The local concept sheets guided the palettes, hats, trims, emblems, and staff shapes. Every sheet has 32 × 48 frames laid out in five columns and four direction rows. The feet anchor is 16, 44 pixels from the frame origin. The first two columns are idle, and the remaining three are distinct walk poses.
-
-The typed manifest is `packages/game-assets/src/wizards.ts`. Regenerate the sheets from the repository root with `pnpm exec tsx tools/characters/generate.mjs`. To replace the provisional art, retain the layout or update the manifest's frame layout, animation columns, and foot anchor together.
+The active class sheets in `apps/web/public/assets/characters/` use 96 × 96 frames, eight columns and four facing rows. The feet anchor is (48, 93). Columns 0–1 are idle, 2–4 are walk poses, and the final three are cast, hit and death. Repack from the lossless masters with `python tools/art/pack-raid.py`. The manifest lives in `packages/game-assets/src/wizards.ts`. See [the art pipeline](ART_PIPELINE.md) for portraits, the boss sheet and the court.
 
 ## Monster sprites
+
+Online combat loads the illustrated WebP files from `apps/web/public/assets/raid/`. Server appearance IDs select the artwork. Overlord and illusion share the 256-pixel pose sheet. The following catalog describes the archived Milestone 4 artwork.
 
 Twelve directional monster sheets live in `apps/web/public/assets/monsters/`. Each PNG is 96 × 192 pixels with 48 × 48 frames in two columns and four rows ordered down, up, left and right. The walk animation alternates columns.
 
@@ -71,3 +71,9 @@ The five expedition sections and packed runtime map reuse the original Obsidian 
 ## Milestone 7 audio and menu art
 
 All six score arrangements, ambience loops and short effects are original synthesis in apps/web/src/audio/sound.ts. The deterministic note sequences, envelopes, oscillators and noise source are authored in this project and distributed with its source. They use no recorded samples or external music. Each wizard ability uses its authoritative effect ID for the cast timbre. The landing page uses a local WebP encoding of the project owner’s supplied Shadow Overlord Enemy Codex artwork. The source image was supplied for this game.
+
+## Milestone 8.2 menu artwork
+
+The current lobby uses a generated mountain valley, a seated wizard and an original Obsidian Abyss wordmark. The forest and the four-column roster of painted wizards were generated for the menus. These PNG files are in `apps/web/public/assets/court`. The plaque, filigree frame, panel light, divider, faceted stars and experience prism are custom SVG assets in the same folder.
+
+The supplied `3r5Q+7.jpg` and `cgdNSg.jpg` are retained as `loot.jpg` and `treasure.jpg` for the cropped filter glyphs and Store coin pile. These two files are complete references and ship with the client. Confirm redistribution rights before public distribution. The application bundles Macondo and Cormorant Garamond from Fontsource. See [Milestone 8.2](milestone-8.2.md) for layout and playback details.

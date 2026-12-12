@@ -1,0 +1,3 @@
+Built-in image_gen edit of overlord.png; retained variant, not promoted.
+
+Preserve 12x4 cell layout. Correct row two to rear hood/crown/cape with no eyes or chest emblem. Keep all row-three actions left-facing and row-four actions right-facing. Preserve purple-black robes, ivory-gold angular armor and vortex staff. Improve hard pixel clusters and imposing crown/shoulder silhouette. Keep every staff tip and death pose inside its cell with transparent padding. No text, grid or matte fringe. Inspect output before promotion; the edit does not establish directional correctness or production readiness.

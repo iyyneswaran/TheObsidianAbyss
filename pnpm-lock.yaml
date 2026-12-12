@@ -266,6 +266,12 @@ importers:
       '@colyseus/sdk':
         specifier: 0.17.43
         version: 0.17.43(patch_hash=10aa4462a8b1ecffd88a10416cb226410219c68e64db1e53f685f5d42b40859f)(@colyseus/core@0.17.56)(typescript@6.0.3)(zod@4.6.7)
+      '@fontsource/cormorant-garamond':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource/macondo':
+        specifier: ^5.3.1
+        version: 5.3.1
       '@obsidian/game-assets':
         specifier: workspace:*
         version: link:../../packages/game-assets
@@ -721,6 +727,12 @@ packages:
 
   '@fastify/proxy-addr@5.1.3':
     resolution: {integrity: sha512-ptgIgB+abBNTs5lsKNvFaKMCauPaTOE6ZIjxJr3FxCLehmYQQKYGg4srwwNICR9QQlFrYw59jWAo+i9GalVCaw==}
+
+  '@fontsource/cormorant-garamond@5.3.1':
+    resolution: {integrity: sha512-p4s1hwOL1LRi3yttsa53gytDm1PwcBI7ImJ5K/IRtLOxajZCCaQKLsNPE6VBs4e2YL3WkB6vEMon5ocHqPeO6w==}
+
+  '@fontsource/macondo@5.3.1':
+    resolution: {integrity: sha512-0cKoKRaZoldvxqoWyvdpVTD9g8/IB3hXq39kU9W2JF6nwoQ3f1fH075mR72/Mud11qNm9Nux61G6Q83EqoumOQ==}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -2530,6 +2542,8 @@ snapshots:
       '@colyseus/shared-types': 0.17.6
       tslib: 2.9.1
       ws: 8.23.0
+    optionalDependencies:
+      '@colyseus/core': 0.17.56(@colyseus/better-call@1.3.3(zod@4.6.7))(@colyseus/schema@4.0.31(typescript@6.0.3))(@colyseus/ws-transport@0.17.13)(express@5.1.0)(zod@4.6.7)
     transitivePeerDependencies:
       - bufferutil
       - typescript
@@ -2712,6 +2726,10 @@ snapshots:
     dependencies:
       '@fastify/forwarded': 3.1.2
       ipaddr.js: 2.5.0
+
+  '@fontsource/cormorant-garamond@5.3.1': {}
+
+  '@fontsource/macondo@5.3.1': {}
 
   '@humanfs/core@0.19.2':
     dependencies:

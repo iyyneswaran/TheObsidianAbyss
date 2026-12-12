@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "../fixtures/authenticated.js";
 test("session mixer preserves the room, remapped cast reaches the server and denied audio stays playable", async ({
   page,
 }) => {
@@ -25,6 +25,7 @@ test("session mixer preserves the room, remapped cast reaches the server and den
   const settings = page.getByRole("link", { name: "Settings" });
   await settings.click();
   const dialog = page.getByRole("dialog", { name: "Session settings" });
+  await dialog.getByRole("button", { name: "Input", exact: true }).click();
   const bind = dialog.getByRole("button", { name: "Rebind Skill 1" });
   await bind.click();
   await bind.press("h");

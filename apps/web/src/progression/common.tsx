@@ -84,12 +84,12 @@ export function WalletBadges({ balance }: { balance: Balance }) {
       aria-label="Wallet"
       className="flex flex-wrap items-center gap-2 text-sm font-semibold"
     >
-      <span className="rounded-full border border-gold/40 bg-[#342919] px-3 py-1.5 text-[#f0cb7e]">
-        <span aria-hidden>◉ </span>
+      <span className="balance">
+        <img alt="" src="/assets/raid/coin.webp" />
         <span data-testid="wallet-coins">{balance.coins}</span> coins
       </span>
-      <span className="rounded-full border border-iris/45 bg-[#2f2046] px-3 py-1.5 text-[#e2c6ff]">
-        <span aria-hidden>◆ </span>
+      <span className="balance">
+        <img alt="" src="/assets/raid/gem.webp" />
         <span data-testid="wallet-gems">{balance.gems}</span> gems
       </span>
     </div>
@@ -108,15 +108,18 @@ export function PageShell({
   children: ReactNode;
 }) {
   return (
-    <main className="mx-auto max-w-[1280px] px-5 py-8 sm:px-8">
-      <header className="mb-6 flex flex-wrap items-end justify-between gap-5">
+    <main className="game-window gilt">
+      <header className="game-window-header">
         <div>
           <h1 className="font-serif text-4xl text-[#f2e6d4] sm:text-5xl">
             {title}
           </h1>
-          <p className="mt-2 text-sm text-slate-300">{detail}</p>
+          <p className="game-window-detail">{detail}</p>
         </div>
         {badge}
+        <Link className="game-close" aria-label="Close" to="/">
+          ×
+        </Link>
       </header>
       {children}
     </main>

@@ -9,11 +9,13 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@obsidian/shared": "workspace:*",
-    "@obsidian/game-core": "workspace:*",
-    "@obsidian/game-assets": "workspace:*",
-    "@colyseus/sdk": "0.17.43",
     "@colyseus/schema": "4.0.31",
+    "@colyseus/sdk": "0.17.43",
+    "@fontsource/cormorant-garamond": "^5.3.1",
+    "@fontsource/macondo": "^5.3.1",
+    "@obsidian/game-assets": "workspace:*",
+    "@obsidian/game-core": "workspace:*",
+    "@obsidian/shared": "workspace:*",
     "phaser": "3.90.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",

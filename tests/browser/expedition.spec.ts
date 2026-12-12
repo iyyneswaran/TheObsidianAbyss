@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "../fixtures/authenticated.js";
 import { mkdir, writeFile } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
 import type { ExpeditionView } from "../../packages/game-core/src/expedition.js";
@@ -39,6 +39,7 @@ async function fixture(
   );
   const r = await t.leader.request.post(url.href, {
     params: { team: t.code, area, ...params },
+    maxRetries: area === "advance" ? 0 : 2,
     headers: { "x-combat-fixture-key": process.env.COMBAT_FIXTURE_KEY! },
   });
   if (!allowVanishedTarget || r.status() !== 409)
@@ -56,19 +57,47 @@ async function mark(t: Team, id: string, slot?: number) {
   await wait(160);
 }
 async function use(t: Team, id: string) {
-  await mark(t, id, 0);
-  const r = (await inspect(t)).view.revision;
-  await t.leader.bringToFront();
-  await t.leader.keyboard.press("g");
+  const initial = await inspect(t);
+  const member = initial.team.find(
+    (p) => p.hp > 0 && !t.pages[p.slot]?.isClosed(),
+  );
+  expect(member, "Living teammate to use " + id).toBeDefined();
+  await mark(t, id, member!.slot);
+  const page = t.pages[member!.slot]!;
+  await page.bringToFront();
   await expect
-    .poll(async () => (await inspect(t)).view.revision, { message: id })
-    .toBeGreaterThan(r);
+    .poll(
+      async () => {
+        const revision = (await inspect(t)).view.revision;
+        if (revision === initial.view.revision) await page.keyboard.press("g");
+        return revision;
+      },
+      { message: id },
+    )
+    .toBeGreaterThan(initial.view.revision);
 }
 async function capture(p: Page, name: string) {
   const stage = p.getByTestId("online-stage");
   await stage.scrollIntoViewIfNeeded();
   await wait(380);
-  await stage.screenshot({ path: dir + name + ".png" });
+  const image = await stage.screenshot();
+  await mkdir(dir, { recursive: true });
+  // A synced folder may briefly lock an existing screenshot on Windows.
+  for (let attempt = 0; ; attempt++) {
+    try {
+      await writeFile(dir + name + ".png", image);
+      return;
+    } catch (error) {
+      if (
+        attempt >= 3 ||
+        !["EBUSY", "EPERM", "UNKNOWN"].includes(
+          (error as NodeJS.ErrnoException).code ?? "",
+        )
+      )
+        throw error;
+      await wait(200 * (attempt + 1));
+    }
+  }
 }
 async function fight(t: Team, encounter: string) {
   const phases = new Set<number>();
@@ -81,6 +110,12 @@ async function fight(t: Team, encounter: string) {
       !process.env.M7_PRODUCTION
     ) {
       const canvas = t.leader.getByTestId("online-stage").locator("canvas");
+      await t.leader.screenshot({
+        path:
+          "artifacts/visual-overhaul/shadow-overlord-phase-" +
+          state.phase +
+          ".png",
+      });
       const metrics = await canvas.evaluate((el) => ({ ...el.dataset }));
       await mkdir("artifacts/milestone-7", { recursive: true });
       await writeFile(
@@ -93,12 +128,13 @@ async function fight(t: Team, encounter: string) {
     if (!enemy) return phases;
     const staged = await fixture(t, enemy.id, {}, true);
     if (staged.status() === 409) {
-      // A queued hit can remove this particular monster between inspection and staging.
+      // A hit may remove the target or a teleport may temporarily close the firing lane.
       const latest = await inspect(t);
       expect(
-        latest.mobs.some((m) => m.id === enemy.id),
-        enemy.id + " still present after a staging conflict",
-      ).toBe(false);
+        latest.team.some((p) => p.hp > 0),
+        "Party survived the encounter",
+      ).toBe(true);
+      if (latest.mobs.some((m) => m.id === enemy.id)) await advance(t, 6);
       continue;
     }
     const living = t.pages.filter(
@@ -108,7 +144,7 @@ async function fight(t: Team, encounter: string) {
     await Promise.all(
       living.map(async (p) => {
         const canvas = p.getByTestId("online-stage").locator("canvas");
-        await canvas.click({ position: { x: 145, y: 130 }, force: true });
+        await canvas.click({ position: { x: 545, y: 360 } });
         // Break a summoned pack surrounding the boss using the real area spells.
         if (encounter === "boss" && k > 24) {
           await p.keyboard.press("r");
@@ -281,14 +317,23 @@ async function journey(t: Team, full: boolean) {
       if (i === 0 && j === 0 && full)
         await capture(leader, "four-player-exploration");
       if (i === 1 && j === 1) {
-        await mark(t, room + "_bridge", 0);
-        const hp = (await inspect(t)).team[0]!.hp;
-        await leader.keyboard.down("a");
+        const survivor = (await inspect(t)).team
+          .filter((p) => p.hp > 0)
+          .sort((a, b) => b.hp - a.hp)[0]!;
+        const seat = t.pages[survivor.slot]!;
+        await mark(t, room + "_bridge", survivor.slot);
+        await seat.keyboard.down("a");
         await wait(220);
-        await leader.keyboard.up("a");
-        await mark(t, room + "_lava", 0);
+        await seat.keyboard.up("a");
+        const hp = (await inspect(t)).team.find(
+          (p) => p.slot === survivor.slot,
+        )!.hp;
+        expect(hp).toBeGreaterThan(0);
+        await mark(t, room + "_lava", survivor.slot);
         await advance(t, 30);
-        expect((await inspect(t)).team[0]!.hp).toBeLessThan(hp);
+        expect(
+          (await inspect(t)).team.find((p) => p.slot === survivor.slot)!.hp,
+        ).toBeLessThan(hp);
       }
       if (i === 3 && j === 2) {
         await leader.keyboard.press("r");
@@ -359,6 +404,7 @@ async function journey(t: Team, full: boolean) {
       await expect(page.getByTestId("online-stage")).toHaveAttribute(
         "data-ready",
         "true",
+        { timeout: 30_000 },
       );
       const readyMs = Date.now() - recoveryStarted;
       if (process.env.M7_PRODUCTION === "1") {
@@ -421,6 +467,10 @@ async function journey(t: Team, full: boolean) {
   for (const p of t.pages)
     await expect(p.getByTestId("run-result")).toContainText(/Victory/i);
   if (full) {
+    if (process.env.TEST_DATABASE_URL)
+      await expect(
+        leader.getByTestId("run-result").getByRole("article"),
+      ).toHaveCount(3);
     await leader
       .getByTestId("run-result")
       .screenshot({ path: dir + "victory-after-full-run.png" });

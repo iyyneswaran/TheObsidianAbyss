@@ -1,0 +1,113 @@
+{
+  "stagedProductionRenderer": true,
+  "attacks": 12,
+  "deaths": 12,
+  "deathCleanup": true,
+  "initial": [
+    {
+      "id": "shadow",
+      "key": "combat:shadow",
+      "frame": 1,
+      "scale": 0.5
+    },
+    {
+      "id": "lava",
+      "key": "combat:lava",
+      "frame": 1,
+      "scale": 0.5
+    },
+    {
+      "id": "mage",
+      "key": "combat:mage",
+      "frame": 1,
+      "scale": 0.5
+    },
+    {
+      "id": "servant",
+      "key": "combat:servant",
+      "frame": 1,
+      "scale": 0.5
+    },
+    {
+      "id": "ghost-wisp",
+      "key": "combat:ghost-wisp",
+      "frame": 1,
+      "scale": 0.5
+    },
+    {
+      "id": "eye-beast",
+      "key": "combat:eye-beast",
+      "frame": 1,
+      "scale": 0.5
+    },
+    {
+      "id": "shadow-guard",
+      "key": "combat:shadow-guard",
+      "frame": 1,
+      "scale": 0.5
+    },
+    {
+      "id": "soul-drainer",
+      "key": "combat:soul-drainer",
+      "frame": 1,
+      "scale": 0.5
+    },
+    {
+      "id": "flying-skull",
+      "key": "combat:flying-skull",
+      "frame": 1,
+      "scale": 0.5
+    },
+    {
+      "id": "shadow-bat",
+      "key": "combat:shadow-bat",
+      "frame": 1,
+      "scale": 0.5
+    },
+    {
+      "id": "overlord",
+      "key": "combat:overlord",
+      "frame": 1,
+      "scale": 0.75
+    },
+    {
+      "id": "illusion",
+      "key": "combat:illusion",
+      "frame": 1,
+      "scale": 0.75
+    }
+  ],
+  "checks": [
+    {
+      "facing": "down",
+      "animated": 12
+    },
+    {
+      "facing": "up",
+      "animated": 12
+    },
+    {
+      "facing": "left",
+      "animated": 12
+    },
+    {
+      "facing": "right",
+      "animated": 12
+    }
+  ],
+  "errors": [],
+  "enemyRequests": [
+    "http://127.0.0.1:5173/assets/enemies-v2/shadow.png",
+    "http://127.0.0.1:5173/assets/enemies-v2/lava.png",
+    "http://127.0.0.1:5173/assets/enemies-v2/shadow-mage.png",
+    "http://127.0.0.1:5173/assets/enemies-v2/shadow-guard.png",
+    "http://127.0.0.1:5173/assets/enemies-v2/overlord.png",
+    "http://127.0.0.1:5173/assets/enemies-v2/overlord.png",
+    "http://127.0.0.1:5173/assets/enemies-v2/ghost-wisp.png",
+    "http://127.0.0.1:5173/assets/enemies-v2/eye-beast.png",
+    "http://127.0.0.1:5173/assets/enemies-v2/shadow-guard.png",
+    "http://127.0.0.1:5173/assets/enemies-v2/soul-drainer.png",
+    "http://127.0.0.1:5173/assets/enemies-v2/flying-skull.png",
+    "http://127.0.0.1:5173/assets/enemies-v2/shadow-bat.png"
+  ]
+}

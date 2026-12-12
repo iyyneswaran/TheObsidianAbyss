@@ -1,0 +1,204 @@
+{
+  "frame": {
+    "count": 2550,
+    "medianMs": 33.20000000001164,
+    "p95Ms": 33.40000000000873
+  },
+  "samples": [
+    {
+      "timing": {
+        "count": 256,
+        "stepMs": {
+          "median": 0.23899999260902405,
+          "p95": 0.9513999819755554
+        },
+        "callbackLagMs": {
+          "median": 13.494566917419434,
+          "p95": 14.670866966247559
+        }
+      },
+      "preloadResources": 64,
+      "preloadBytes": 10180258,
+      "longestAssetMs": 162.7000000178814,
+      "tickHz": 30.06342146445927,
+      "zone": "Forsaken Entrance",
+      "transitionMs": 405,
+      "metrics": {
+        "objects": "391",
+        "textures": "46",
+        "decodedTextureBytes": "79376816",
+        "listeners": "54",
+        "voices": "3",
+        "score": "forsaken-entrance",
+        "patchHz": "13",
+        "inputSequence": "3",
+        "fps": "44.5"
+      },
+      "heap": 86225372,
+      "receivedBytes": 28432,
+      "network": {
+        "outbound": 14,
+        "meanBytes": 129.82648401826484,
+        "p95Bytes": 1103,
+        "framesPerSecond": 18.272138218123576
+      },
+      "receivedFrames": 219
+    },
+    {
+      "timing": {
+        "count": 256,
+        "stepMs": {
+          "median": 0.23819999396800995,
+          "p95": 0.8953999876976013
+        },
+        "callbackLagMs": {
+          "median": 13.436266899108887,
+          "p95": 14.736666679382324
+        }
+      },
+      "preloadResources": 64,
+      "preloadBytes": 10180258,
+      "longestAssetMs": 162.7000000178814,
+      "tickHz": 30.03092514624241,
+      "zone": "Molten Passages",
+      "transitionMs": 469,
+      "metrics": {
+        "objects": "384",
+        "textures": "42",
+        "decodedTextureBytes": "79376800",
+        "listeners": "54",
+        "voices": "5",
+        "score": "molten-passages",
+        "patchHz": "13",
+        "inputSequence": "8",
+        "fps": "41.2"
+      },
+      "heap": 75210284,
+      "receivedBytes": 127990,
+      "network": {
+        "outbound": 37,
+        "meanBytes": 242.865275142315,
+        "p95Bytes": 1618,
+        "framesPerSecond": 19.7436827895082
+      },
+      "receivedFrames": 527
+    },
+    {
+      "timing": {
+        "count": 256,
+        "stepMs": {
+          "median": 0.24709999561309814,
+          "p95": 1.1053999662399292
+        },
+        "callbackLagMs": {
+          "median": 13.315866470336914,
+          "p95": 14.76496696472168
+        }
+      },
+      "preloadResources": 64,
+      "preloadBytes": 10180258,
+      "longestAssetMs": 162.7000000178814,
+      "tickHz": 29.988883431141904,
+      "zone": "Forgotten Crypt",
+      "transitionMs": 449,
+      "metrics": {
+        "objects": "396",
+        "textures": "42",
+        "decodedTextureBytes": "79376800",
+        "listeners": "54",
+        "voices": "1",
+        "score": "forgotten-crypt",
+        "patchHz": "14",
+        "inputSequence": "8",
+        "fps": "41.9"
+      },
+      "heap": 96159408,
+      "receivedBytes": 169504,
+      "network": {
+        "outbound": 55,
+        "meanBytes": 210.5639751552795,
+        "p95Bytes": 1500,
+        "framesPerSecond": 20.87597131614848
+      },
+      "receivedFrames": 805
+    },
+    {
+      "timing": {
+        "count": 256,
+        "stepMs": {
+          "median": 0.25220000743865967,
+          "p95": 0.9559000134468079
+        },
+        "callbackLagMs": {
+          "median": 13.192266464233398,
+          "p95": 14.687767028808594
+        }
+      },
+      "preloadResources": 64,
+      "preloadBytes": 10180258,
+      "longestAssetMs": 162.7000000178814,
+      "tickHz": 29.995962858296327,
+      "zone": "Corrupted Sanctum",
+      "transitionMs": 434,
+      "metrics": {
+        "objects": "396",
+        "textures": "40",
+        "decodedTextureBytes": "79376792",
+        "listeners": "54",
+        "voices": "4",
+        "score": "corrupted-sanctum",
+        "patchHz": "14",
+        "inputSequence": "8",
+        "fps": "39.0"
+      },
+      "heap": 81791480,
+      "receivedBytes": 255884,
+      "network": {
+        "outbound": 73,
+        "meanBytes": 244.63097514340345,
+        "p95Bytes": 1619,
+        "framesPerSecond": 21.176965106449074
+      },
+      "receivedFrames": 1046
+    },
+    {
+      "timing": {
+        "count": 256,
+        "stepMs": {
+          "median": 0.2476000040769577,
+          "p95": 0.9125000238418579
+        },
+        "callbackLagMs": {
+          "median": 13.208366394042969,
+          "p95": 14.891166687011719
+        }
+      },
+      "preloadResources": 64,
+      "preloadBytes": 10180258,
+      "longestAssetMs": 162.7000000178814,
+      "tickHz": 30.005445293576432,
+      "zone": "Throne of the Shadow Overlord",
+      "transitionMs": 439,
+      "metrics": {
+        "objects": "411",
+        "textures": "47",
+        "decodedTextureBytes": "79376820",
+        "listeners": "54",
+        "voices": "3",
+        "score": "throne-of-the-shadow-overlord",
+        "patchHz": "12",
+        "inputSequence": "8",
+        "fps": "41.3"
+      },
+      "heap": 77424416,
+      "receivedBytes": 267177,
+      "network": {
+        "outbound": 79,
+        "meanBytes": 234.3657894736842,
+        "p95Bytes": 1596,
+        "framesPerSecond": 21.453121138373447
+      },
+      "receivedFrames": 1140
+    }
+  ]
+}

@@ -75,21 +75,14 @@ export function registerProgression(
   const guestId = (request: FastifyRequest) =>
     guests?.verify(request.headers.cookie)?.guestId;
   const secure = new URL(origin).protocol === "https:";
-  const profile = (request: FastifyRequest) => {
-    const cookie = request.headers.cookie;
-    const claimsAccount = /(?:^|;\s*)obsidian_account=/.test(cookie ?? "");
-    return resolveProfile(
-      db,
-      cookie,
-      claimsAccount ? undefined : guestId(request),
-    );
-  };
+  const profile = (request: FastifyRequest) =>
+    resolveProfile(db, request.headers.cookie);
   const profileId = async (request: FastifyRequest) => {
     const identity = await profile(request);
     if (!identity)
       throw new ProgressionError(
         "NOT_AUTHENTICATED",
-        "Sign in or start a guest session.",
+        "Sign in to access your account.",
         401,
       );
     return identity.id;

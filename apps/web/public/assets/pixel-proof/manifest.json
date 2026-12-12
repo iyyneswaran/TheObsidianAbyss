@@ -1,0 +1,156 @@
+[
+  {
+    "name": "fire",
+    "columns": 12,
+    "rows": 4,
+    "frameWidth": 128,
+    "frameHeight": 160,
+    "foot": 154,
+    "scale": 0.68,
+    "frames": 48,
+    "status": "candidate"
+  },
+  {
+    "name": "ice",
+    "columns": 12,
+    "rows": 4,
+    "frameWidth": 128,
+    "frameHeight": 160,
+    "foot": 154,
+    "scale": 0.7453416149068323,
+    "frames": 48,
+    "status": "candidate"
+  },
+  {
+    "name": "lightning",
+    "columns": 12,
+    "rows": 4,
+    "frameWidth": 128,
+    "frameHeight": 160,
+    "foot": 154,
+    "scale": 0.6976744186046512,
+    "frames": 48,
+    "status": "candidate"
+  },
+  {
+    "name": "earth",
+    "columns": 12,
+    "rows": 4,
+    "frameWidth": 128,
+    "frameHeight": 160,
+    "foot": 154,
+    "scale": 0.6896551724137931,
+    "frames": 48,
+    "status": "candidate"
+  },
+  {
+    "name": "wind",
+    "columns": 12,
+    "rows": 4,
+    "frameWidth": 128,
+    "frameHeight": 160,
+    "foot": 154,
+    "scale": 0.6741573033707865,
+    "frames": 48,
+    "status": "candidate"
+  },
+  {
+    "name": "healer",
+    "columns": 12,
+    "rows": 4,
+    "frameWidth": 128,
+    "frameHeight": 160,
+    "foot": 154,
+    "scale": 0.6818181818181818,
+    "frames": 48,
+    "status": "candidate"
+  },
+  {
+    "name": "defense",
+    "columns": 12,
+    "rows": 4,
+    "frameWidth": 128,
+    "frameHeight": 160,
+    "foot": 154,
+    "scale": 0.7453416149068323,
+    "frames": 48,
+    "status": "candidate"
+  },
+  {
+    "name": "mage",
+    "columns": 8,
+    "rows": 1,
+    "frameWidth": 128,
+    "frameHeight": 160,
+    "foot": 154,
+    "scale": 0.36,
+    "frames": 8,
+    "status": "candidate"
+  },
+  {
+    "name": "overlord",
+    "columns": 12,
+    "rows": 4,
+    "frameWidth": 256,
+    "frameHeight": 256,
+    "foot": 246,
+    "scale": 1,
+    "frames": 48,
+    "status": "candidate"
+  },
+  {
+    "name": "ghost-wisp",
+    "columns": 8,
+    "rows": 4,
+    "frameWidth": 128,
+    "frameHeight": 128,
+    "foot": 118,
+    "scale": 0.5555555555555556,
+    "frames": 32,
+    "status": "candidate"
+  },
+  {
+    "name": "flying-skull",
+    "columns": 8,
+    "rows": 4,
+    "frameWidth": 128,
+    "frameHeight": 128,
+    "foot": 118,
+    "scale": 0.5687203791469194,
+    "frames": 32,
+    "status": "candidate"
+  },
+  {
+    "name": "shadow-mage",
+    "columns": 12,
+    "rows": 4,
+    "frameWidth": 128,
+    "frameHeight": 160,
+    "foot": 154,
+    "scale": 0.6857142857142857,
+    "frames": 48,
+    "status": "candidate"
+  },
+  {
+    "name": "shadow-guard",
+    "columns": 12,
+    "rows": 4,
+    "frameWidth": 128,
+    "frameHeight": 160,
+    "foot": 154,
+    "scale": 0.6703910614525139,
+    "frames": 48,
+    "status": "candidate"
+  },
+  {
+    "name": "soul-drainer",
+    "columns": 12,
+    "rows": 4,
+    "frameWidth": 128,
+    "frameHeight": 160,
+    "foot": 154,
+    "scale": 0.6741573033707865,
+    "frames": 48,
+    "status": "candidate"
+  }
+]

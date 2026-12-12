@@ -26,6 +26,7 @@ test("accounts, independent co-op sockets, rendering, bindings, combat, audio an
       await page.goto("/settings");
       await page.getByLabel("Enable audio").check();
       await page.getByRole("button", { name: "Preview sound" }).click();
+      await page.getByRole("button", { name: "Controls", exact: true }).click();
       const minimap = page.getByRole("button", { name: "Rebind Minimap" });
       await minimap.click();
       await minimap.press("n");

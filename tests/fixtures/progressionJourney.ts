@@ -27,7 +27,9 @@ export async function verifyAccount(
   async function submit(mode: "login" | "register") {
     await page.goto("/" + mode);
     await page.getByLabel("Username").fill(username);
-    await page.getByLabel("Password").fill(password);
+    await page.getByLabel("Password", { exact: true }).fill(password);
+    if (mode === "register")
+      await page.getByLabel("Confirm password").fill(password);
     if (evidence && register)
       await progressionCapture(
         page,
@@ -39,6 +41,8 @@ export async function verifyAccount(
         exact: true,
       })
       .click();
+    await expect(page).toHaveURL(/\/$/);
+    await page.goto("/profile");
     await expect(page.getByTestId("profile-name")).toHaveText(username, {
       timeout: 20000,
     });

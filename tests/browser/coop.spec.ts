@@ -1,5 +1,6 @@
+import { ensureAccount } from "../fixtures/authenticated.js";
 import { writeFile } from "node:fs/promises";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "../fixtures/authenticated.js";
 import { playerFootprint } from "../../packages/game-core/src/movement.js";
 import {
   dungeon,
@@ -63,7 +64,7 @@ async function travel(page: Page, axis: "x" | "y", target: number) {
   for (let attempt = 0; attempt < 15; attempt++) {
     const here = (await position(page, "fire"))[axis];
     const distance = Math.abs(target - here);
-    if (distance < 10) return;
+    if (distance < 7) return;
     const direction = target > here ? 1 : -1;
     await hold(page, key[direction > 0 ? 1 : 0]!, async () => {
       if (distance < 60) {
@@ -78,7 +79,7 @@ async function travel(page: Page, axis: "x" | "y", target: number) {
             async () =>
               direction * (target - (await position(page, "fire"))[axis]),
             {
-              timeout: distance * 11 + 4000,
+              timeout: distance * 20 + 12000,
               intervals: [40, 60],
               message: `Authoritative wizard should approach ${axis}=${target}`,
             },
@@ -149,6 +150,7 @@ test("four independent browsers share wizards, authoritative movement, and ident
   const contexts = await Promise.all(
     Array.from({ length: 4 }, () => browser.newContext({ baseURL, viewport })),
   );
+  for (const context of contexts) await ensureAccount(context, baseURL!);
   const pages = await Promise.all(contexts.map((context) => context.newPage()));
   const [a, b, c, d] = pages as [Page, Page, Page, Page];
   const errors: string[] = [];

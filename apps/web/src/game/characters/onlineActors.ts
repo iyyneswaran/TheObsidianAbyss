@@ -57,6 +57,8 @@ export function createOnlineActors(
     { sprite: ReturnType<typeof createWizardActor>; renderPoint: WorldPoint }
   >();
 
+  let lastEvent = 0;
+  const poses = new Map<string, { pose: "cast" | "hit"; until: number }>();
   return {
     get localPosition() {
       const localId = party.getSnapshot().playerId;
@@ -81,6 +83,21 @@ export function createOnlineActors(
         if (world.players.has(id)) continue;
         actor.sprite.destroy();
         actors.delete(id);
+      }
+      for (const event of party.combatEvents) {
+        if (event.id <= lastEvent) continue;
+        lastEvent = event.id;
+        if (event.kind === "cast" && event.source)
+          poses.set(event.source, {
+            pose: "cast",
+            until: scene.time.now + 280,
+          });
+        if (
+          event.kind === "damage" &&
+          event.target &&
+          world.players.has(event.target)
+        )
+          poses.set(event.target, { pose: "hit", until: scene.time.now + 140 });
       }
       world.players.forEach((player, id) => {
         let actor = actors.get(id);
@@ -108,8 +125,13 @@ export function createOnlineActors(
             moving: player.moving && !locked,
           },
           locked,
+          player.life === "DEAD"
+            ? "death"
+            : (poses.get(id)?.until ?? 0) > scene.time.now
+              ? poses.get(id)?.pose
+              : undefined,
         );
-        actor.sprite.setVisible(player.life === "ALIVE");
+        actor.sprite.setVisible(true);
       });
     },
     sample(): OnlineDebugInfo {

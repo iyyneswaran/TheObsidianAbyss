@@ -1,0 +1,47 @@
+{
+  "results": [
+    {
+      "wizard": "fire",
+      "lobbyCast": true,
+      "dungeonWalk": true,
+      "newSheet": true
+    },
+    {
+      "wizard": "ice",
+      "lobbyCast": true,
+      "dungeonWalk": true,
+      "newSheet": true
+    },
+    {
+      "wizard": "lightning",
+      "lobbyCast": true,
+      "dungeonWalk": true,
+      "newSheet": true
+    },
+    {
+      "wizard": "earth",
+      "lobbyCast": true,
+      "dungeonWalk": true,
+      "newSheet": true
+    },
+    {
+      "wizard": "wind",
+      "lobbyCast": true,
+      "dungeonWalk": true,
+      "newSheet": true
+    },
+    {
+      "wizard": "healer",
+      "lobbyCast": true,
+      "dungeonWalk": true,
+      "newSheet": true
+    },
+    {
+      "wizard": "defense",
+      "lobbyCast": true,
+      "dungeonWalk": true,
+      "newSheet": true
+    }
+  ],
+  "errors": []
+}

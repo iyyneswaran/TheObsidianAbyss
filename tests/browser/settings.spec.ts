@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "../fixtures/authenticated.js";
 import { writeFile } from "node:fs/promises";
 const dir = "artifacts/milestone-7/";
 test("trusted activation starts Web Audio, persists the mixer, detects conflicts and applies display settings", async ({
@@ -53,6 +53,7 @@ test("trusted activation starts Web Audio, persists the mixer, detects conflicts
   await page.getByLabel("High contrast").check();
   await page.getByLabel("Reduced motion").check();
   await page.screenshot({ path: dir + "settings-audio.png" });
+  await page.getByRole("button", { name: "Controls", exact: true }).click();
   const rebind = page.getByRole("button", { name: "Rebind Minimap" });
   await rebind.click();
   await rebind.press("w");
@@ -63,10 +64,13 @@ test("trusted activation starts Web Audio, persists the mixer, detects conflicts
   await expect(rebind).toHaveText("N");
   await page.screenshot({ path: dir + "settings-controls.png" });
   await page.reload();
+  await page.getByRole("button", { name: "Controls", exact: true }).click();
   await expect(rebind).toHaveText("N");
+  await page.getByRole("button", { name: "General" }).click();
   await expect(page.getByLabel("Music volume")).toHaveValue("31");
   await expect(page.locator("html")).toHaveAttribute("data-motion", "reduced");
   await page.getByRole("button", { name: "Restore defaults" }).click();
+  await page.getByRole("button", { name: "Controls", exact: true }).click();
   await expect(rebind).toHaveText("M");
 });
 test("routes, loading and repeated scene teardown remain usable by keyboard", async ({
@@ -76,7 +80,7 @@ test("routes, loading and repeated scene teardown remain usable by keyboard", as
   await page.setViewportSize({ width: 1200, height: 850 });
   await page.goto("/");
   await page.screenshot({ path: dir + "main-menu-polished.png" });
-  await page.getByRole("link", { name: "Select Wizard" }).click();
+  await page.getByRole("link", { name: "Change Wizard" }).click();
   await page.getByRole("radio").first().press("Space");
   await page.screenshot({ path: dir + "character-selection-polished.png" });
   const devtools = await page.context().newCDPSession(page);

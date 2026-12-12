@@ -1,3 +1,4 @@
+import { ensureAccount } from "./authenticated.js";
 import {
   expect,
   type Browser,
@@ -24,6 +25,7 @@ export async function getTeam(
   try {
     if (prepare)
       for (const [index, page] of pages.entries()) await prepare(page, index);
+    for (const context of contexts) await ensureAccount(context, baseURL);
     await leader.goto("/characters");
     const wizard = leader.getByRole("radio", {
       name: new RegExp("^" + wizards[0], "i"),

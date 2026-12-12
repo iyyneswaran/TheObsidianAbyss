@@ -1,0 +1,18 @@
+{
+  "medianMs": 16.69999999999891,
+  "p95Ms": 16.799999999999272,
+  "fps": 60.377358490385014,
+  "canvasMetrics": {
+    "architectureCount": "439",
+    "objects": "630",
+    "textures": "57",
+    "decodedTextureBytes": "188149520",
+    "listeners": "56",
+    "voices": "0",
+    "score": "overlord",
+    "patchHz": "0",
+    "inputSequence": "1",
+    "fps": "56.8"
+  },
+  "heapBytes": 32421216
+}

@@ -55,7 +55,11 @@ export function Dungeon({ wizard }: { wizard?: WizardClass }) {
   const parent = usePhaserStage(load, fail);
 
   return (
-    <main className="mx-auto max-w-[1330px] px-5 py-7 sm:px-6">
+    <main
+      className={
+        wizard ? "solo-dungeon" : "mx-auto max-w-[1330px] px-5 py-7 sm:px-6"
+      }
+    >
       <header className="mb-5 flex flex-wrap items-end justify-between gap-4">
         <div>
           <Link
@@ -65,7 +69,7 @@ export function Dungeon({ wizard }: { wizard?: WizardClass }) {
             The Obsidian Abyss
           </Link>
           <h1 className="mt-2 font-serif text-4xl font-semibold sm:text-5xl">
-            {wizard ? "Playable dungeon" : "Dungeon preview"}
+            {wizard ? "The Obsidian Abyss" : "Dungeon preview"}
           </h1>
         </div>
         {wizard ? (
@@ -93,6 +97,11 @@ export function Dungeon({ wizard }: { wizard?: WizardClass }) {
               className="px-1 font-semibold"
               style={{ color: wizard.primaryColor }}
             >
+              <img
+                className="solo-portrait"
+                src={"/assets/wizards-v2/" + wizard.id + "-portrait.png"}
+                alt=""
+              />
               {wizard.name}
             </p>
           )}

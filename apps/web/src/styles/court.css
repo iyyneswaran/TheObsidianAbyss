@@ -1,0 +1,786 @@
+:root {
+  --script: Macondo, Georgia, serif;
+  --book: "Cormorant Garamond", Georgia, serif;
+  --ink: #021012;
+  --ivory: #f3ecd6;
+  --metal: #beaa74;
+  --line: #b7a16c88;
+  --jade: var(--ink) url("/assets/court/jade.svg") center / 100% 100% no-repeat;
+  --vista: url("/assets/court/vista.png");
+}
+.raid-shell .raid-frame,
+.raid-shell [aria-label="Expedition map"],
+.raid-tools a,
+.raid-shell .raid-leave,
+.raid-shell .raid-wallet span,
+.raid-shell .raid-skill,
+.raid-shell .raid-xp,
+.raid-shell .raid-skill kbd {
+  background: #04181cef;
+  border: 1px solid var(--metal);
+  border-radius: 6px;
+  color: var(--ivory);
+  box-shadow: 0 3px 7px #02060977;
+}
+.raid-shell .raid-roster li {
+  background: #03131794;
+}
+.raid-shell .raid-roster .portrait {
+  border-radius: 18%;
+  box-shadow: none;
+  border-color: var(--metal);
+}
+.raid-shell .raid-roster .raid-meter i {
+  background: #539122;
+  box-shadow:
+    inset 0 2px 4px #f9ffe87a,
+    inset 0 -2px 4px #05160885;
+}
+.raid-shell .raid-roster .meter-mp i {
+  background: #b46f15;
+}
+.raid-shell .raid-skill .skill-art {
+  mix-blend-mode: screen;
+}
+html:not([data-game-screen="dungeon"]):not([data-game-screen="playground"])
+  body {
+  background: #46525a url("/assets/court/wood.png") center / cover fixed;
+  background-blend-mode: multiply;
+  font: 500 18px/1.26 var(--book);
+  color: var(--ivory);
+}
+html:not([data-game-screen="dungeon"]):not([data-game-screen="playground"])
+  body::before {
+  content: none;
+}
+.gilt {
+  position: relative;
+  --corner: clamp(36px, 4.8vw, 90px);
+}
+.gilt::before,
+.game-window.gilt::before {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: calc(var(--corner) * -0.1);
+  border: var(--corner) solid transparent;
+  border-image: url("/assets/court/frame.svg") 100 stretch;
+  z-index: 2;
+}
+.plaque,
+html .account-form button.action,
+html .account-form button.action:hover {
+  display: grid;
+  place-items: center;
+  text-align: center;
+  font: 400 clamp(19px, 1.65vw, 36px)/1.15 var(--script);
+  color: var(--ivory);
+  background: url("/assets/court/plaque.svg") center / 100% 100% no-repeat;
+  border: 0;
+  padding: 0.45em 12%;
+  box-shadow: none;
+  transition: filter 0.15s;
+}
+.rune {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: clamp(30px, 2.8vw, 62px);
+  aspect-ratio: 1;
+  transform: rotate(45deg);
+  border: 1px solid var(--metal);
+  border-radius: 14%;
+  background: #061623;
+  box-shadow: inset 0 0 14px #000;
+  color: #ebfaff;
+  text-shadow: 0 0 8px #5ac8ff;
+  font: 400 clamp(20px, 1.6vw, 32px)/1 var(--script);
+}
+.rune > span {
+  transform: rotate(-45deg);
+}
+.rune:is(:hover, [aria-pressed="true"]) {
+  background: #6c5318;
+  box-shadow:
+    inset 0 0 14px #332610,
+    0 0 20px #fbd75d33;
+}
+button:not(:disabled),
+select {
+  cursor: pointer;
+}
+:is(.plaque, .gilt, .rune):is(a, button):is(:hover, :focus-visible) {
+  filter: brightness(1.4);
+}
+.court-home,
+.court-screen,
+.court-settings {
+  min-height: 100dvh;
+  position: relative;
+  font-family: var(--script);
+}
+.court-screen {
+  background: #46525a url("/assets/court/wood.png") center / cover;
+  background-blend-mode: multiply;
+}
+.court-events a:nth-of-type(n + 2) {
+  background-blend-mode: normal;
+}
+.court-events a:nth-of-type(2) {
+  background-image:
+    url("/assets/court/heroes.png"), url("/assets/court/wood.png");
+  background-size:
+    400% auto,
+    cover;
+  background-position:
+    33.33% 70%,
+    center;
+}
+@media (max-width: 520px) {
+  .court-events a:nth-of-type(2) {
+    background-size:
+      auto 330%,
+      cover;
+    background-position:
+      35% 77%,
+      center;
+  }
+}
+.court-events a:nth-of-type(3) {
+  background-image: url("/assets/court/treasure.jpg");
+  background-size: 970% 1350%;
+  background-position: 9.2% 79%;
+}
+.court-purse.gilt,
+.court-events .gilt,
+.court-info.gilt {
+  outline: 1px solid var(--line);
+  outline-offset: -1px;
+}
+.court-avatar small {
+  transform: rotate(-45deg);
+  border-radius: 16%;
+}
+.court-avatar small span {
+  display: block;
+  transform: rotate(45deg);
+}
+.game-lobby.gilt {
+  background: #617779 url("/assets/court/wood.png") center/cover;
+  background-blend-mode: multiply;
+  border: 0;
+}
+.game-lobby.gilt :is(h1, h2) {
+  font-family: var(--script);
+  color: var(--ivory);
+}
+.game-lobby.gilt
+  :is(.rounded-xl, ul[aria-label="Team roster"] li, section > div:first-child) {
+  background: var(--jade);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+.game-lobby.gilt :is(select, input) {
+  background: #061316;
+  color: var(--ivory);
+}
+.game-lobby.gilt label {
+  font-size: 18px;
+}
+.account-form .flex {
+  justify-content: center;
+}
+.account-form .flex button.action {
+  width: 100%;
+}
+.account-form .flex a {
+  font-size: 16px;
+  color: #e1cc9f;
+}
+.court-home,
+.account-gateway,
+.court-settings {
+  background: #b0bcc2 var(--vista) center / cover no-repeat;
+  background-blend-mode: multiply;
+  box-shadow: inset 0 -10vh 20vh #010b12b3;
+}
+.court-home {
+  height: max(100dvh, 560px);
+  overflow: hidden;
+  font-size: clamp(15px, 1.3vw, 28px);
+}
+.court-crest {
+  position: absolute;
+  width: 34%;
+  left: 33%;
+  top: 6%;
+}
+.court-crest img {
+  width: 100%;
+  filter: drop-shadow(0 4px 8px #10101a);
+}
+.court-menu,
+.court-events {
+  position: absolute;
+  display: grid;
+}
+.court-menu {
+  left: 36%;
+  width: 28%;
+  top: 48%;
+  gap: 1.8vh;
+  grid-auto-rows: 6.3vh;
+}
+.court-menu .plaque {
+  padding: 0 10%;
+  text-shadow: 0 1px 2px black;
+}
+.court-menu .plaque:not(:first-child, :hover, :focus-visible) {
+  opacity: 0.79;
+  filter: brightness(0.91) saturate(0.78);
+}
+.court-events {
+  left: 3.6%;
+  width: 19.5%;
+  top: 23%;
+  gap: 3.6vh;
+  grid-template-rows: 6vh repeat(3, 14.4vh);
+}
+.court-events h2 {
+  width: 118%;
+  margin-left: -9%;
+  font-size: 1em;
+  text-transform: uppercase;
+}
+.court-events a {
+  --corner: clamp(30px, 3vw, 62px);
+  display: grid;
+  align-content: end;
+  padding: 0 6px 4%;
+  text-align: center;
+  background: #bbc0c9 url("/assets/interface/citadel.png") 80% 48% / cover;
+  background-blend-mode: multiply;
+  text-shadow:
+    0 2px 4px black,
+    1px 1px 4px black;
+  box-shadow: inset 0 -3.5vh 4vh #020708df;
+}
+.court-events a:nth-of-type(n + 2) {
+  background-repeat: no-repeat;
+}
+.court-links {
+  position: absolute;
+  bottom: 4%;
+  right: 4%;
+  display: flex;
+  gap: 1.5em;
+  font-size: 0.8em;
+  text-shadow: 0 2px 4px #000;
+}
+.court-links a:hover,
+.court-actions :hover {
+  color: #ffda81;
+}
+.court-profile {
+  position: absolute;
+  left: 4.2%;
+  top: 6%;
+  display: flex;
+  width: 27%;
+  gap: 0.8vw;
+  font-size: 1.42em;
+  text-shadow: 0 2px 5px black;
+}
+.court-profile > div + div {
+  flex: 1;
+  min-width: 0;
+}
+.court-profile strong {
+  font-weight: 400;
+  display: block;
+  margin: 2% 0 0 10%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.court-profile i {
+  display: block;
+  height: clamp(11px, 1.28vw, 26px);
+  background: #59a920;
+  border: 2px solid #c6a55f;
+  border-radius: 0 6px 6px 0;
+  transform: skew(20deg);
+  box-shadow:
+    inset 0 5px 4px #ffffff55,
+    inset 0 -6px 8px #133500aa,
+    0 2px 5px #0008;
+}
+.court-profile i + i {
+  margin: 1% 0 0 6%;
+  width: 73%;
+  height: clamp(9px, 1vw, 21px);
+  background: #dc870d;
+}
+.court-avatar {
+  position: relative;
+  margin: 1.5% 0 0;
+  width: 19%;
+}
+.court-avatar .court-face {
+  transform: rotate(45deg);
+  border-radius: 17%;
+}
+.court-avatar .court-face > span {
+  transform: rotate(-45deg);
+  transform-origin: 50% 22%;
+}
+.court-avatar small {
+  position: absolute;
+  bottom: -8%;
+  left: -18%;
+  padding: 4%;
+  min-width: 44%;
+  text-align: center;
+  background: var(--ink);
+  border: 1px solid var(--metal);
+  font-size: 0.68em;
+}
+.court-purse {
+  --corner: clamp(23px, 1.7vw, 40px);
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  gap: 1.5vw;
+  padding: 0.72vw 1.5vw;
+  background: #021014c9;
+  min-width: 22vw;
+}
+.court-home > .court-purse {
+  position: absolute;
+  top: 4.4%;
+  right: 3.4%;
+}
+.court-purse .rune {
+  width: clamp(23px, 1.9vw, 44px);
+  font-size: clamp(17px, 1.4vw, 30px);
+}
+.balance {
+  display: flex;
+  align-items: center;
+  gap: 0.3em;
+  color: #e7dcb7;
+  font: 400 clamp(14px, 1vw, 23px)/1 var(--script);
+}
+.balance img {
+  width: 1.6em;
+  height: 1.6em;
+  object-fit: contain;
+}
+.court-face,
+.court-figure {
+  display: block;
+  position: relative;
+  aspect-ratio: 1;
+  pointer-events: none;
+  overflow: hidden;
+}
+.court-face {
+  background: #173342 url("/assets/court/wood.png") center / cover;
+  border: 1px solid var(--metal);
+  border-radius: 20%;
+  width: 100%;
+}
+:is(.court-face, .court-figure) > span {
+  display: block;
+  background: url("/assets/court/heroes.png") no-repeat;
+  background-size: 400% 200%;
+  width: 100%;
+  height: 100%;
+}
+.court-face > span {
+  position: absolute;
+  top: 0;
+  left: -67.5%;
+  width: 235%;
+  height: 235%;
+}
+.court-screen {
+  padding: 4vh 5.8vw;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 2vh;
+  isolation: isolate;
+}
+.select-head,
+.court-actions,
+.court-tabs {
+  display: flex;
+  align-items: center;
+  gap: 5vw;
+  font-size: clamp(18px, 1.7vw, 40px);
+}
+.select-head h1 {
+  font-size: 1.25em;
+  text-transform: uppercase;
+}
+.select-head .court-purse {
+  margin-left: auto;
+}
+.select-body {
+  display: grid;
+  grid-template-columns: 5% 32% 37% 23%;
+  gap: 1%;
+  align-items: center;
+  min-height: 67vh;
+}
+.court-filters {
+  display: grid;
+  justify-items: center;
+  gap: clamp(22px, 5.3vh, 64px);
+}
+.court-filters .rune {
+  width: clamp(33px, 3.5vw, 74px);
+}
+.filter-mark {
+  display: block;
+  width: 65%;
+  height: 65%;
+  background-image: url("/assets/court/loot.jpg");
+  background-size: 4800% auto;
+  mix-blend-mode: screen;
+}
+.court-select {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: repeat(3, 1fr);
+  align-content: start;
+  gap: 1.25vw;
+  width: 95%;
+  padding-right: 1.85vw;
+  border-right: 2px solid var(--line);
+}
+.court-select label {
+  cursor: pointer;
+  position: relative;
+}
+.court-select input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  clip: auto;
+  clip-path: none;
+}
+.court-select :is(:hover, input:checked, input:focus-visible) + .court-face,
+.court-select label:hover .court-face {
+  outline: 2px solid #ebd182;
+  box-shadow: 0 0 22px #f5c15e55;
+}
+.court-figure {
+  width: min(44vw, 73vh);
+  justify-self: center;
+  z-index: -1;
+  filter: drop-shadow(0 10px 12px #0008);
+}
+.wizard-details {
+  font: 500 clamp(17px, 1.28vw, 27px)/1.3 var(--book);
+  color: #ccc59d;
+  text-shadow: 0 2px 4px black;
+}
+.wizard-details h2 {
+  font: 400 1.9em var(--script);
+  color: var(--ivory);
+}
+.wizard-details p {
+  color: #d9ba78;
+  font: 400 1.28em var(--script);
+  margin: 1em 0;
+}
+.wizard-details span {
+  float: right;
+}
+.wizard-details hr,
+.court-result hr {
+  border-color: var(--line);
+  margin: 1em 0;
+}
+.court-stat {
+  margin-top: 1.7vh;
+}
+.court-stat progress {
+  display: block;
+  width: 100%;
+  height: 0.32em;
+  margin-top: 0.3em;
+  appearance: none;
+}
+.court-stat progress::-webkit-progress-bar {
+  background: #494536;
+}
+.court-stat progress::-webkit-progress-value {
+  background: #97a96a;
+}
+.court-actions {
+  justify-content: space-between;
+}
+.court-actions .plaque {
+  width: 28vw;
+  min-width: 200px;
+  padding: 0.48em 4%;
+  text-transform: uppercase;
+}
+.court-actions :disabled {
+  opacity: 0.6;
+}
+.account-gateway,
+.court-settings {
+  background-color: #46565c;
+}
+.account-panel.gilt,
+.game-window.gilt,
+.settings-pane,
+.court-info,
+.court-result,
+.court-rewards article {
+  background: var(--jade);
+  border: 0;
+  outline: none;
+  box-shadow: 0 15px 75px #0008;
+}
+.account-wordmark {
+  width: 87%;
+  margin: auto;
+}
+.account-panel h1,
+.game-window-header h1,
+.game-window h2 {
+  font-family: var(--script);
+  font-weight: 400;
+  color: var(--ivory);
+}
+.account-intro,
+.account-tabs a,
+.account-hint,
+.game-window-detail {
+  color: #c4d5d4;
+}
+.account-tabs {
+  border-color: var(--line);
+  font-family: var(--script);
+}
+.account-form input,
+.court-screen select,
+.court-settings select,
+.game-window select,
+.game-window input {
+  background: #041116;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 7px 12px;
+  color: var(--ivory);
+}
+.game-window.gilt::after {
+  content: none;
+}
+html:not([data-game-screen="dungeon"]) nav[aria-label="Game navigation"] {
+  background: #020f12f7;
+  border: 1px solid var(--line);
+  box-shadow: none;
+  font-family: var(--script);
+}
+html:not([data-game-screen="dungeon"]) .action,
+html:not([data-game-screen="dungeon"])
+  .action:is(:hover, [aria-pressed="true"]),
+.game-close {
+  background: var(--jade);
+  border: 1px solid var(--metal);
+  color: var(--ivory);
+  font: 400 18px var(--script);
+  box-shadow: none;
+  border-radius: 5px;
+}
+html:not([data-game-screen="dungeon"])
+  .action:is(:hover, [aria-pressed="true"]) {
+  background-color: #194446;
+  box-shadow: inset 0 0 15px #eede9155;
+}
+.game-window.gilt :is(article, section.border, .rounded-xl),
+html[data-game-screen="store"] .game-window [data-testid="store-item"],
+html[data-game-screen="quests"] .game-window article {
+  background: #020d13b8;
+  border-color: var(--line);
+  box-shadow: none;
+}
+.game-window.gilt .font-serif,
+.game-lobby h1 {
+  font-family: var(--script);
+}
+.game-window.gilt * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+html:is(
+    [data-game-screen="party"],
+    [data-game-screen="store"],
+    [data-game-screen="profile"],
+    [data-game-screen="quests"]
+  )
+  body {
+  background-attachment: scroll;
+}
+html
+  body
+  #root:has(.game-window, .game-lobby)
+  nav[aria-label="Game navigation"] {
+  position: relative;
+  inset: auto;
+  width: 92%;
+  margin: 0 auto;
+  padding: 3vh 0 1.6vh;
+  justify-content: space-between;
+  gap: 1.1vw;
+  align-items: center;
+  background: none;
+  border: none;
+  border-bottom: 1px solid var(--line);
+  font: 400 clamp(16px, 1.45vw, 29px) var(--script);
+}
+html
+  body
+  #root:has(.game-window, .game-lobby)
+  nav[aria-label="Game navigation"]
+  > a {
+  margin: 0;
+  padding: 3px;
+  border: 0;
+  font-family: inherit;
+  color: var(--ivory);
+  text-decoration: none;
+}
+html
+  body
+  #root:has(.game-window, .game-lobby)
+  nav[aria-label="Game navigation"]
+  > a:is([aria-current="page"], :hover) {
+  color: #ffe9a1;
+  text-shadow: 0 0 13px #fde188a1;
+  box-shadow: 0 1px #d2b568;
+}
+html
+  body
+  #root:has(.game-window, .game-lobby)
+  nav[aria-label="Game navigation"]
+  :is(a:first-child, a[aria-label^="Signed in"]) {
+  color: var(--metal);
+  max-width: 16vw;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.game-window.gilt,
+.game-lobby.gilt {
+  margin: 4vh auto;
+  width: 92%;
+  min-height: 80dvh;
+}
+.game-lobby.gilt > h1 {
+  font-weight: 400;
+  text-align: center;
+  font-size: clamp(26px, 2.2vw, 48px);
+}
+.game-lobby.gilt > a:first-child {
+  display: none;
+}
+.game-lobby.gilt > div.space-y-5 {
+  max-width: 960px;
+  margin: 7vh auto 0;
+}
+.game-lobby.gilt > div.space-y-5 > label {
+  margin: 0 auto 5vh;
+  text-align: center;
+}
+.game-lobby.gilt > div.space-y-5 > div.grid {
+  gap: 3vw;
+}
+.game-lobby.gilt > div.space-y-5 :is(form, section) {
+  padding: 3vw;
+  text-align: center;
+}
+.game-lobby.gilt > div.space-y-5 :is(form, section) div {
+  justify-content: center;
+}
+.game-lobby.gilt h2::after,
+dialog #party-confirm-title::after {
+  content: "";
+  display: block;
+  background: url("/assets/court/flourish.svg") center/contain no-repeat;
+  height: 0.85em;
+  margin: 8px auto;
+}
+.game-lobby.gilt [data-testid="party-member"] {
+  overflow-wrap: anywhere;
+}
+dialog:has(#party-confirm-title) {
+  background: var(--jade);
+  border: 1px solid var(--metal);
+  text-align: center;
+  font: 500 19px var(--book);
+  color: var(--ivory);
+}
+dialog #party-confirm-title {
+  font: 400 28px var(--script);
+}
+dialog #party-confirm-title ~ div {
+  justify-content: center;
+}
+dialog #party-confirm-title + p,
+.game-window.gilt .text-sm {
+  font-size: 16px;
+}
+html[data-game-screen="store"]
+  .game-window.gilt
+  [data-testid="store-item"]
+  > .spell-preview:first-child {
+  background: none;
+}
+html[data-game-screen="store"]
+  .game-window.gilt
+  [data-testid="store-item"]
+  :is(.action, .spell-preview button) {
+  background: url("/assets/court/plaque.svg") center/100% 100% no-repeat;
+  border: none;
+  color: var(--ivory);
+  padding: 9px 32px;
+  font: 400 16px var(--script);
+  box-shadow: none;
+}
+html[data-game-screen="store"]
+  .game-window.gilt
+  [data-testid="store-item"]
+  :is(.action, .spell-preview button):hover {
+  filter: brightness(1.4);
+}
+@media (max-width: 900px) {
+  html
+    body
+    #root:has(.game-window, .game-lobby)
+    nav[aria-label="Game navigation"] {
+    justify-content: center;
+    gap: 6px 12px;
+  }
+  html
+    body
+    #root:has(.game-window, .game-lobby)
+    nav[aria-label="Game navigation"]
+    :is(a:first-child, a[aria-label^="Signed in"]) {
+    max-width: 40vw;
+  }
+  .game-lobby.gilt {
+    padding: 16px;
+  }
+  .game-lobby.gilt > div.space-y-5 :is(form, section) {
+    padding: 20px 10px;
+  }
+}

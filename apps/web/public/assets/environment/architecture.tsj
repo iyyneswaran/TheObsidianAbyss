@@ -1,0 +1,47 @@
+{
+  "type": "tileset",
+  "version": "1.10",
+  "name": "architecture",
+  "tilewidth": 160,
+  "tileheight": 160,
+  "tilecount": 8,
+  "columns": 4,
+  "image": "architecture.png",
+  "imagewidth": 640,
+  "imageheight": 320,
+  "objectalignment": "bottom",
+  "tiles": [
+    {
+      "id": 0,
+      "type": "pillar"
+    },
+    {
+      "id": 1,
+      "type": "arch"
+    },
+    {
+      "id": 2,
+      "type": "wall"
+    },
+    {
+      "id": 3,
+      "type": "stairs"
+    },
+    {
+      "id": 4,
+      "type": "crystal"
+    },
+    {
+      "id": 5,
+      "type": "brazier"
+    },
+    {
+      "id": 6,
+      "type": "rubble"
+    },
+    {
+      "id": 7,
+      "type": "altar"
+    }
+  ]
+}

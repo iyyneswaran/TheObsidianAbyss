@@ -1,6 +1,6 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "../fixtures/authenticated.js";
 
-test("guest progression screens fit a narrow viewport and expose the default loadout", async ({
+test("account progression screens fit a narrow viewport and expose the default loadout", async ({
   page,
 }) => {
   test.skip(

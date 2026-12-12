@@ -66,6 +66,15 @@ describe.skipIf(!database)("public progression API", () => {
         headers: { origin },
       });
       const cookie = guest.headers["set-cookie"]!.toString().split(";")[0]!;
+      expect(
+        (
+          await app.inject({ url: "/auth/session", headers: { cookie } })
+        ).json(),
+      ).toBeNull();
+      for (const url of ["/profile", "/wallet", "/quests", "/vault", "/store"])
+        expect(
+          (await app.inject({ url, headers: { cookie } })).statusCode,
+        ).toBe(401);
       const post = (
         url: string,
         payload: object,

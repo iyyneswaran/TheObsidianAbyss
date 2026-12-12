@@ -1,0 +1,1 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" preserveAspectRatio="none"><defs><radialGradient id="stone" cx=".5" cy=".18" r=".68"><stop stop-color="#193638"/><stop offset=".54" stop-color="#0a1d1f"/><stop offset="1" stop-color="#020d10"/></radialGradient></defs><path fill="url(#stone)" d="M0 0H800V500H0Z"/></svg>

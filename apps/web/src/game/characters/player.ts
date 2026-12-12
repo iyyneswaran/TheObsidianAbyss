@@ -5,6 +5,8 @@ import {
   wizardAnimations,
   wizardDirections,
   wizardSheet,
+  wizardGameplayScale,
+  wizardWalkFrames,
   type WizardClass,
   type WizardMotion,
 } from "@obsidian/game-assets";
@@ -29,6 +31,7 @@ export function createWizardActor(
   wizard: WizardClass,
   depthAt: (y: number) => number,
   initial: PlayerTransform,
+  scale = wizardGameplayScale,
 ) {
   const texture = scene.textures.get(wizard.spriteKey);
   if (
@@ -42,14 +45,18 @@ export function createWizardActor(
 
   const registered: string[] = [];
   for (const [row, direction] of wizardDirections.entries()) {
-    for (const motion of ["idle", "walk"] as const) {
-      const { frames, frameRate } = wizardAnimations[motion];
+    for (const motion of ["idle", "walk", "cast", "hit", "death"] as const) {
+      const { frameRate } = wizardAnimations[motion];
+      const frames =
+        motion === "walk"
+          ? wizardWalkFrames(wizard.id, direction)
+          : wizardAnimations[motion].frames;
       const key = wizardAnimationKey(wizard, motion, direction);
       if (scene.anims.exists(key)) continue;
       scene.anims.create({
         key,
         frameRate,
-        repeat: -1,
+        repeat: motion === "idle" || motion === "walk" ? -1 : 0,
         frames: frames.map((column) => ({
           key: wizard.spriteKey,
           frame: row * wizardSheet.columns + column,
@@ -66,6 +73,7 @@ export function createWizardActor(
 
   const sprite = scene.add
     .sprite(initial.x, initial.y, wizard.spriteKey)
+    .setScale(scale)
     .setOrigin(
       wizardSheet.feetX / wizardSheet.frameWidth,
       wizardSheet.feetY / wizardSheet.frameHeight,
@@ -75,11 +83,19 @@ export function createWizardActor(
     .ellipse(initial.x, initial.y + 1, 20, 6, 0x100d1b, 0.65)
     .setDepth(35);
 
-  function render(transform: PlayerTransform, protectedSeat = false) {
+  function render(
+    transform: PlayerTransform,
+    protectedSeat = false,
+    pose?: "cast" | "hit" | "death",
+  ) {
     const { x, y, facing, moving } = transform;
-    const motion: WizardMotion = moving ? "walk" : "idle";
+    const motion: WizardMotion = pose ?? (moving ? "walk" : "idle");
     const key = wizardAnimationKey(wizard, motion, facing);
-    if (sprite.anims.currentAnim?.key !== key) sprite.play(key);
+    if (
+      sprite.anims.currentAnim?.key !== key ||
+      (!pose && !sprite.anims.isPlaying)
+    )
+      sprite.play(key);
     sprite.setPosition(x, y);
     const depth = depthAt(y);
     if (depth !== sprite.depth) sprite.setDepth(depth);
@@ -116,6 +132,8 @@ export function createPlayer(
 ) {
   let transform = resolvePlayerSpawn(map);
   const actor = createWizardActor(scene, wizard, depthAt, transform);
+  scene.game.canvas.dataset.wizard = wizard.id;
+  scene.game.canvas.dataset.spritePath = wizard.spritePath;
   return {
     get transform() {
       return transform;
@@ -129,6 +147,8 @@ export function createPlayer(
     step(input: WorldPoint, elapsed: number) {
       transform = movePlayer(map, transform, input, elapsed);
       actor.render(transform);
+      scene.game.canvas.dataset.animation = actor.animation;
+      scene.game.canvas.dataset.frame = String(actor.frame);
     },
   };
 }

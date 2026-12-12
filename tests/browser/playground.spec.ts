@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "../fixtures/authenticated.js";
 
 test("renders and replays Frost Nova, joins and leaves a room, and disposes Phaser on navigation", async ({
   page,

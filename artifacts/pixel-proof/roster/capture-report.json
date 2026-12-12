@@ -1,0 +1,65 @@
+{
+  "captures": [
+    {
+      "wizard": "fire",
+      "enemy": "mage",
+      "idleFrames": ["0", "1"],
+      "castObserved": true
+    },
+    {
+      "wizard": "ice",
+      "enemy": "ghost-wisp",
+      "idleFrames": ["0", "1"],
+      "castObserved": true
+    },
+    {
+      "wizard": "lightning",
+      "enemy": "flying-skull",
+      "idleFrames": ["0", "1"],
+      "castObserved": true
+    },
+    {
+      "wizard": "earth",
+      "enemy": "overlord",
+      "idleFrames": ["0", "1"],
+      "castObserved": true
+    },
+    {
+      "wizard": "wind",
+      "enemy": "ghost-wisp",
+      "idleFrames": ["0", "1"],
+      "castObserved": true
+    },
+    {
+      "wizard": "healer",
+      "enemy": "overlord",
+      "idleFrames": ["0", "1"],
+      "castObserved": true
+    },
+    {
+      "wizard": "defense",
+      "enemy": "flying-skull",
+      "idleFrames": ["0", "1"],
+      "castObserved": true
+    },
+    {
+      "wizard": "fire",
+      "enemy": "shadow-mage",
+      "idleFrames": ["0", "1"],
+      "castObserved": true
+    },
+    {
+      "wizard": "ice",
+      "enemy": "shadow-guard",
+      "idleFrames": ["0", "1"],
+      "castObserved": true
+    },
+    {
+      "wizard": "defense",
+      "enemy": "soul-drainer",
+      "idleFrames": ["0", "1"],
+      "castObserved": true
+    }
+  ],
+  "errors": []
+}

@@ -1,0 +1,12 @@
+{
+  "type": "tileset",
+  "version": "1.10",
+  "name": "basalt",
+  "tilewidth": 32,
+  "tileheight": 32,
+  "tilecount": 64,
+  "columns": 8,
+  "image": "basalt.png",
+  "imagewidth": 256,
+  "imageheight": 256
+}

@@ -101,17 +101,10 @@ export function partyRouter(
             throw new PartyError(400, "Invalid team code or wizard selection.");
           const data = request.data;
           const cookie = headers.get("cookie");
-          const profile = progression
-            ? await resolveProfile(
-                progression.db,
-                cookie,
-                /(?:^|;\s*)obsidian_account=/.test(cookie ?? "")
-                  ? undefined
-                  : guestId,
-              )
-            : null;
-          if (progression && !profile)
-            throw new PartyError(401, "Sign in again to enter a team.");
+          if (!progression)
+            throw new PartyError(503, "Account services are unavailable.");
+          const profile = await resolveProfile(progression.db, cookie);
+          if (!profile) throw new PartyError(401, "Sign in to enter a team.");
           if (data.action === "reconnect") {
             const room = directory.rooms.get(data.code);
             if (!room)

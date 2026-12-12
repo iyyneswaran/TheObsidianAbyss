@@ -62,10 +62,34 @@ it("guards unknown selections and missing registry entries", () => {
 
 it("rejects an absent or incomplete sheet before registering animations", () => {
   const frames = new Set(
-    Array.from({ length: 20 }, (_, index) => String(index)),
+    Array.from(
+      { length: wizardSheet.columns * wizardDirections.length },
+      (_, index) => String(index),
+    ),
   );
   expect(hasWizardFrames((frame) => frames.has(frame))).toBe(true);
   frames.delete("14");
   expect(hasWizardFrames((frame) => frames.has(frame))).toBe(false);
   expect(hasWizardFrames(() => false)).toBe(false);
+});
+
+it("ships the same seven directional sheets shown in the art proof", () => {
+  for (const wizard of Object.values(wizards)) {
+    const shipped = readFileSync(
+      new URL(`../public/${wizard.spritePath}`, import.meta.url),
+    );
+    const proof = readFileSync(
+      new URL(`../public/assets/pixel-proof/${wizard.id}.png`, import.meta.url),
+    );
+    expect(shipped.equals(proof)).toBe(true);
+  }
+});
+
+it("uses the new action columns without reading into another direction", () => {
+  expect(wizardAnimations.cast.frames).toEqual([7, 9]);
+  expect(wizardAnimations.hit.frames).toEqual([10]);
+  expect(wizardAnimations.death.frames).toEqual([10, 11]);
+  for (const animation of Object.values(wizardAnimations))
+    for (const frame of animation.frames)
+      expect(frame).toBeLessThan(wizardSheet.columns);
 });

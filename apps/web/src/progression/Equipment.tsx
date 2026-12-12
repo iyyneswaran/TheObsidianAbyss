@@ -1,11 +1,10 @@
+import { Back, Figure } from "../components/Court";
+import { readWizardSelection } from "../game/characters/selection";
 import { useState } from "react";
+import { SpellPreview } from "../components/SpellPreview";
+import { iconStyle } from "../components/courtArt";
 import { Link } from "react-router-dom";
-import {
-  wizards,
-  wizardDirections,
-  wizardSheet,
-  type WizardClassId,
-} from "@obsidian/game-assets";
+import { wizards, type WizardClassId } from "@obsidian/game-assets";
 import {
   abilitySlots,
   alternate,
@@ -35,29 +34,6 @@ interface StoreData {
 interface VaultData {
   owned: string[];
   loadouts: (Equipment & { wizard: string; revision: number })[];
-}
-
-function WizardPortrait({
-  wizard,
-  scale,
-}: {
-  wizard: WizardClassId;
-  scale: number;
-}) {
-  const cls = wizards[wizard];
-  return (
-    <div
-      role="img"
-      aria-label={cls.name}
-      className="shrink-0 [image-rendering:pixelated]"
-      style={{
-        width: wizardSheet.frameWidth * scale,
-        height: wizardSheet.frameHeight * scale,
-        backgroundImage: `url(${import.meta.env.BASE_URL}${cls.spritePath})`,
-        backgroundSize: `${100 * wizardSheet.columns}% ${100 * wizardDirections.length}%`,
-      }}
-    />
-  );
 }
 
 function WizardSelect({
@@ -171,9 +147,10 @@ export function Store() {
                 data-item-id={item.id}
                 key={item.id}
               >
-                <div className="float-right ml-2 grid place-items-center rounded-lg border border-iris/20 bg-[#131121]">
-                  <WizardPortrait wizard={item.wizard} scale={1} />
-                </div>
+                <SpellPreview
+                  effect={alternate(item.wizard, item.slot, item.id)?.fx ?? ""}
+                  name={item.name}
+                />
                 <p
                   className="text-xs uppercase tracking-wider"
                   style={{ color: wizards[item.wizard].primaryColor }}
@@ -229,7 +206,9 @@ export function Store() {
 
 export function Vault() {
   const { data, setData, error, setError } = usePageData<VaultData>("/vault");
-  const [wizard, setWizard] = useState<WizardClassId>("fire");
+  const [wizard, setWizard] = useState<WizardClassId>(
+    () => readWizardSelection(null)?.id ?? "fire",
+  );
   const [edits, setEdits] = useState<Partial<Record<WizardClassId, Equipment>>>(
     {},
   );
@@ -239,7 +218,7 @@ export function Vault() {
     data?.loadouts.find((entry) => entry.wizard === wizard) ?? defaultEquipment;
   const draft = edits[wizard] ?? persisted;
   const effective = equippedAbilities(wizard, draft);
-  const cls = wizards[wizard];
+
   const coin = catalog.find(
     (item) => item.wizard === wizard && item.slot === "SKILL_3",
   )!;
@@ -270,34 +249,94 @@ export function Vault() {
       setBusy(false);
     }
   }
+
+  const [index, choose] = useState(0);
+  const [filter, filterBy] = useState("All");
+  const slot = abilitySlots[index]!,
+    ability = effective[slot];
   return (
-    <PageShell
-      title="The Vault"
-      detail="Equip abilities before the next dungeon. A started run keeps its locked loadout."
-      badge={
-        <Link className="action" to="/store">
-          Open Store
+    <main className="court-screen armory">
+      <nav className="court-tabs" aria-label="Vault sections">
+        <Back />
+        <h1 aria-current="page">
+          Inventory<span className="sr-only"> · The Vault</span>
+        </h1>
+        <Link to="/store" aria-label="Open Store">
+          Store
         </Link>
-      }
-    >
-      <Feedback error={error} waiting={!data} />
-      <div className="grid gap-4 lg:grid-cols-[0.7fr_1.5fr]">
-        <section className={panel}>
+        <Link to="/characters">Wizards</Link>
+        <Link to="/quests">Quests</Link>
+        <Link to="/profile">Profile</Link>
+      </nav>
+      <div className="select-body">
+        <nav className="court-filters" aria-label="Ability type">
+          {["All", "Basic", "Skills", "Ultimates"].map((name, i) => (
+            <button
+              key={name}
+              className="rune"
+              aria-label={name}
+              title={name}
+              aria-pressed={filter === name}
+              onClick={() => filterBy(name)}
+            >
+              <span
+                className="filter-mark"
+                style={{
+                  backgroundPosition:
+                    "5.85% " + [19.6, 30.8, 41.55, 52.9][i] + "%",
+                }}
+              />
+            </button>
+          ))}
+        </nav>
+        <div className="spell-list">
+          {Object.values(wizards).map(({ id, name }) => {
+            const spells = equippedAbilities(
+              id,
+              edits[id] ??
+                data?.loadouts.find((x) => x.wizard === id) ??
+                defaultEquipment,
+            );
+            return abilitySlots.map((key, i) =>
+              filter === "All" ||
+              filter ===
+                (i === 0
+                  ? "Basic"
+                  : key === "ULTIMATE"
+                    ? "Ultimates"
+                    : "Skills") ? (
+                <button
+                  key={id + key}
+                  title={name + " · " + spells[key].name}
+                  aria-label={name + " · " + spells[key].name}
+                  aria-pressed={id === wizard && i === index}
+                  onClick={() => {
+                    choose(i);
+                    setWizard(id);
+                    setNotice("");
+                  }}
+                >
+                  <i style={iconStyle(id, i)} />
+                </button>
+              ) : null,
+            );
+          })}
+        </div>
+        <Figure id={wizard} />
+        <section className="court-info gilt">
+          <i style={iconStyle(wizard, index)} />
+          <h2>{ability.name}</h2>
+          <p>
+            {ability.mana} MP · {ability.cooldownMs / 1000} s cooldown
+          </p>
+          <Feedback error={error} waiting={!data} />
           <WizardSelect
             value={wizard}
-            onChange={(value) => {
-              setWizard(value as WizardClassId);
+            onChange={(v) => {
+              setWizard(v as WizardClassId);
               setNotice("");
             }}
           />
-          <div
-            className="my-6 grid min-h-32 place-items-center rounded-lg border border-iris/30"
-            style={{
-              backgroundImage: `radial-gradient(ellipse at 50% 58%, ${cls.primaryColor}38, #151427 72%)`,
-            }}
-          >
-            <WizardPortrait wizard={wizard} scale={2} />
-          </div>
           <label className="mb-4 block text-sm">
             Skill 3 ({preferences().keys.SKILL_3})
             <select
@@ -353,43 +392,36 @@ export function Vault() {
             </p>
           )}
         </section>
-        <section className={panel}>
-          <h2 className="font-serif text-2xl text-gold">Loadout preview</h2>
-          <ul className="mt-3 space-y-2">
-            {abilitySlots.map((slot, i) => {
-              const ability = effective[slot];
-              const equipped =
-                slot === "SKILL_3"
-                  ? alternate(wizard, slot, draft.skill3)
-                  : slot === "ULTIMATE"
-                    ? alternate(wizard, slot, draft.ultimate)
-                    : undefined;
-              return (
-                <li
-                  className="flex flex-wrap items-center justify-between gap-2 rounded border border-iris/25 bg-[#16152b] px-3 py-2.5"
-                  data-testid="vault-slot"
-                  key={slot}
-                  data-slot={slot}
-                >
-                  <p>
-                    <kbd className="mr-3 text-xs text-iris">
-                      {["LMB", "Q", "E", "R", "F"][i]}
-                    </kbd>
-                    <span className="font-semibold">{ability.name}</span>
-                    {equipped && (
-                      <span className="ml-2 text-xs text-gold">Alternate</span>
-                    )}
-                  </p>
-                  <p className="text-xs text-slate-300">
-                    {ability.mana} MP · {(ability.cooldownMs / 1000).toFixed(1)}{" "}
-                    s
-                  </p>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
       </div>
-    </PageShell>
+      <footer className="court-actions">
+        <Link to="/">Back</Link>
+        <div className="equipped">
+          {abilitySlots.map((key, i) => {
+            const alt =
+              key === "SKILL_3"
+                ? alternate(wizard, key, draft.skill3)
+                : key === "ULTIMATE"
+                  ? alternate(wizard, key, draft.ultimate)
+                  : undefined;
+            return (
+              <button
+                key={key}
+                data-testid="vault-slot"
+                data-slot={key}
+                title={effective[key].name}
+                aria-pressed={key === slot}
+                onClick={() => choose(i)}
+              >
+                <i style={iconStyle(wizard, i)} />
+                <span className="sr-only">
+                  {effective[key].name} {alt ? "Alternate" : ""}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+        <Link to="/settings">Settings</Link>
+      </footer>
+    </main>
   );
 }

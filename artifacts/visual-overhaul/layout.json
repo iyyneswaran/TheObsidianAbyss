@@ -1,0 +1,62 @@
+{
+  ".raid-stage": {
+    "x": 0,
+    "y": 0,
+    "width": 1672,
+    "height": 941
+  },
+  ".raid-roster": {
+    "x": 17,
+    "y": 24,
+    "width": 318,
+    "height": 346
+  },
+  ".raid-boss": {
+    "x": 535,
+    "y": 9,
+    "width": 602,
+    "height": 83
+  },
+  ".raid-wallet": {
+    "x": 1362,
+    "y": 11,
+    "width": 143,
+    "height": 33
+  },
+  ".classic-map": {
+    "x": 1379,
+    "y": 66,
+    "width": 276,
+    "height": 180
+  },
+  ".raid-objectives": {
+    "x": 1379,
+    "y": 301,
+    "width": 276,
+    "height": 158
+  },
+  ".raid-chat": {
+    "x": 17,
+    "y": 776,
+    "width": 385,
+    "height": 146
+  },
+  ".raid-hotbar": {
+    "x": 625,
+    "y": 806,
+    "width": 423,
+    "height": 79
+  },
+  ".raid-xp": {
+    "x": 518,
+    "y": 905,
+    "width": 635,
+    "height": 21
+  },
+  ".raid-network": {
+    "x": 1520,
+    "y": 890,
+    "width": 135,
+    "height": 32
+  }
+}

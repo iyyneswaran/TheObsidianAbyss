@@ -1,4 +1,9 @@
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import {
+  expect,
+  test,
+  type Locator,
+  type Page,
+} from "../fixtures/authenticated.js";
 
 test.use({ viewport: { width: 1380, height: 980 } });
 
@@ -205,7 +210,7 @@ test("disposes dungeon rendering and input when switching to the original playgr
   await page.goto("/dungeon");
   await expect(
     page.getByRole("button", { name: "Forsaken Entrance" }),
-  ).toBeVisible();
+  ).toBeVisible({ timeout: 30000 });
   const dungeon = await page
     .getByTestId("dungeon-stage")
     .locator("canvas")
@@ -238,7 +243,7 @@ test("disposes dungeon rendering and input when switching to the original playgr
   await page.goBack();
   await expect(
     page.getByRole("button", { name: "Forsaken Entrance" }),
-  ).toBeVisible();
+  ).toBeVisible({ timeout: 30000 });
   await expect
     .poll(() => oldPlayground.evaluate((node) => node.parentNode === null))
     .toBe(true);

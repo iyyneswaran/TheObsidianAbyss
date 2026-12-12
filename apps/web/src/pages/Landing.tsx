@@ -1,30 +1,82 @@
+import { Figure, Purse, Crest } from "../components/Court";
+import { usePageData } from "../progression/common";
+import { loadouts } from "@obsidian/game-core";
+import { useEffect, useState } from "react";
+import { findWizard, wizards } from "@obsidian/game-assets";
+
+import {
+  readWizardSelection,
+  saveWizardSelection,
+} from "../game/characters/selection";
 import { Link } from "react-router-dom";
 
 export function Landing() {
+  const [previous] = useState(() => readWizardSelection(null));
+  const { data } = usePageData<{
+    displayName: string;
+    level: number;
+    wizard: string;
+  }>("/profile");
+  const saved = findWizard(data?.wizard ?? "");
+  const wizard = previous ?? saved ?? wizards.fire;
+  useEffect(() => {
+    if (!previous && saved) saveWizardSelection(saved.id);
+  }, [previous, saved]);
+  const kit = loadouts[wizard.id];
   return (
-    <main className="abyss-entry">
-      <div className="entry-art" aria-hidden="true" />
-      <div className="entry-copy">
-        <p className="entry-kicker">A co-operative dungeon expedition</p>
-        <h1 className="entry-title">The Obsidian Abyss</h1>
-        <p className="entry-detail">
-          Gather your wizards and descend through five regions to the throne of
-          the Shadow Overlord.
-        </p>
-        <nav aria-label="Game previews" className="flex flex-wrap gap-3">
-          <Link className="action" to="/characters">
-            Select Wizard
-          </Link>
-          <Link className="action" to="/party">
-            Private teams
-          </Link>
-          <Link className="action" to="/dungeon">
-            Explore dungeon
-          </Link>
-          <Link className="action" to="/playground">
-            Open playground
-          </Link>
-        </nav>
+    <main className="court-home">
+      <Link className="court-profile" to="/profile" aria-label="Profile">
+        <div className="court-avatar">
+          <Figure id={wizard.id} portrait />
+          <small>
+            <span>{data?.level}</span>
+          </small>
+        </div>
+        <div>
+          <i title={"Health " + kit.hp} />
+          <i title={"Mana " + kit.mp} />
+          <strong>{data?.displayName}</strong>
+        </div>
+      </Link>
+      <Purse />
+      <Crest />
+      <nav aria-label="Adventures" className="court-events">
+        <h2 className="plaque">Adventures</h2>
+        <Link className="gilt" to="/quests">
+          Quest Board
+        </Link>
+        <Link className="gilt" to="/vault">
+          Vault
+        </Link>
+        <Link className="gilt" to="/store">
+          Store
+        </Link>
+      </nav>
+      <nav aria-label="Main menu" className="court-menu">
+        <Link
+          to="/dungeon/play"
+          state={{ wizardClassId: wizard.id }}
+          className="plaque"
+        >
+          Solo exploration
+        </Link>
+        <Link
+          to="/party"
+          state={{ wizardClassId: wizard.id, dungeon: "expedition" }}
+          className="plaque"
+        >
+          Multiplayer
+        </Link>
+        <Link to="/characters" className="plaque">
+          Change Wizard
+        </Link>
+        <Link to="/settings" className="plaque">
+          Settings
+        </Link>
+      </nav>
+      <div className="court-links">
+        <Link to="/dungeon">Explore dungeon</Link>
+        <Link to="/playground">Open playground</Link>
       </div>
     </main>
   );

@@ -8,3 +8,4 @@ test-results/
 packages/progression/generated/
 .postgres-test/
 .progression-outbox/
+artifacts/visual-overhaul/*.json

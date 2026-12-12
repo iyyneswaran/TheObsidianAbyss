@@ -1,23 +1,25 @@
 {
   "metrics": {
-    "objects": "364",
-    "textures": "36",
-    "listeners": "54",
+    "architectureCount": "1705",
+    "objects": "1983",
+    "textures": "41",
+    "decodedTextureBytes": "126931348",
+    "listeners": "55",
     "voices": "2",
     "score": "overlord",
-    "patchHz": "13",
-    "inputSequence": "10",
-    "fps": "56.2"
+    "patchHz": "10",
+    "inputSequence": "5",
+    "fps": "58.2"
   },
   "timing": {
     "count": 256,
     "stepMs": {
-      "median": 0.26440000534057617,
-      "p95": 1.0987999439239502
+      "median": 0.4359000027179718,
+      "p95": 1.8533999919891357
     },
     "callbackLagMs": {
-      "median": 13.008866310119629,
-      "p95": 14.580466270446777
+      "median": 12.565567016601562,
+      "p95": 14.768366813659668
     }
   }
 }

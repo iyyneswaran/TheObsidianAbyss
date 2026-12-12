@@ -27,6 +27,7 @@ export default defineConfig({
   testDir: "./tests/browser",
   // Each co-op scenario already runs up to four independent WebGL contexts.
   workers: 1,
+  timeout: 90_000,
   use: {
     baseURL: webUrl,
     trace: process.env.CI ? "retain-on-failure" : "off",

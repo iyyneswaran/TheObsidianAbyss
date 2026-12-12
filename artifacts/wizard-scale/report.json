@@ -1,0 +1,13 @@
+{
+  "captures": [
+    "fire",
+    "ice",
+    "lightning",
+    "earth",
+    "wind",
+    "healer",
+    "defense"
+  ],
+  "errors": [],
+  "movementTested": false
+}

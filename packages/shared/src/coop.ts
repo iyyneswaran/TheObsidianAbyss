@@ -37,6 +37,25 @@ export const partyRequestSchema = z.discriminatedUnion("action", [
 ]);
 export type PartyRequest = z.infer<typeof partyRequestSchema>;
 
+export const chatSchema = z.strictObject({
+  text: z
+    .string()
+    .trim()
+    .min(1)
+    .max(240)
+    .refine((s) =>
+      Array.from(s).every(
+        (c) => c.charCodeAt(0) >= 32 && c.charCodeAt(0) !== 127,
+      ),
+    ),
+});
+export interface PartyMessage {
+  id: number;
+  slot: number;
+  name: string;
+  text: string;
+}
+
 export const startSchema = z.strictObject({ confirmIncomplete: z.boolean() });
 export const classSelectionSchema = z.strictObject({
   wizard: wizardClassSchema,

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 240 240" width="240" height="240">
+<defs><g id="leaf" fill="none" stroke="#cfb779" stroke-width="1.2">
+<path d="M10 120V10H120M13 81C-3 38 36 42 25 15C21 6 6 9 4 21C-1 32 15 24 7 20M10 59C-3 25 40 4 61 15C70 19 75 12 83 9M8 46Q13 26 19 20Q10 15 12 11Q21 11 22 17Q40 7 59 10M42 9C49 5 41 2 38 4C24 8 31 23 54 13"/>
+<path fill="#e1c589" stroke="none" d="M11 46Q7 27 27 13Q14 26 11 46M14 45Q30 31 18 27Q25 32 14 45M24 10Q36 5 56 13L40 11Z"/></g></defs>
+<use xlink:href="#leaf"/><use xlink:href="#leaf" transform="translate(240) scale(-1 1)"/><use xlink:href="#leaf" transform="translate(0 240) scale(1 -1)"/><use xlink:href="#leaf" transform="translate(240 240) scale(-1)"/></svg>

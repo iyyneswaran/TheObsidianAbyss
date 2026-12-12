@@ -9,9 +9,16 @@ export function createDungeonGame(
   events: DungeonPreviewEvents,
   wizard?: WizardClass,
   online?: OnlineConnection,
+  canvasOnly = false,
 ) {
-  return createPhaserGame(parent, [new DungeonScene(events, wizard, online)], {
-    backgroundColor: "#130e1c",
-    input: { mouse: { preventDefaultWheel: true } },
-  });
+  return createPhaserGame(
+    parent,
+    [new DungeonScene(events, wizard, online)],
+    {
+      backgroundColor: "#130e1c",
+      input: { mouse: { preventDefaultWheel: true } },
+    },
+    Boolean(online || wizard),
+    canvasOnly,
+  );
 }

@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "../fixtures/authenticated.js";
 import {
   playerFootprint,
   playerSpeed,
@@ -134,7 +134,7 @@ test("plays each facing animation, follows the wizard, and stops when movement k
     if (message.type() === "error") errors.push(message.text());
   });
   page.on("request", (request) => {
-    if (/\/assets\/(characters|dungeon)\//.test(request.url()))
+    if (/\/assets\/(wizards-v2|dungeon)\//.test(request.url()))
       assetRequests.push(request.url());
   });
 
@@ -151,7 +151,7 @@ test("plays each facing animation, follows the wizard, and stops when movement k
   await expect(field(page, "zones")).toContainText("player_spawn");
   const initialRequests = assetRequests.length;
   expect(
-    assetRequests.some((url) => url.endsWith("/characters/fire.png")),
+    assetRequests.some((url) => url.endsWith("/wizards-v2/fire.png")),
   ).toBe(true);
 
   for (const [key, direction] of [
@@ -230,8 +230,11 @@ test("plays each facing animation, follows the wizard, and stops when movement k
   await expect(page.getByTestId("camera-zoom")).toHaveText("0.5×");
   await page.mouse.wheel(0, 120);
   await expect(page.getByTestId("camera-zoom")).toHaveText("0.25×");
+  // The immersive canvas tracks the viewport aspect ratio at 640 logical pixels wide.
+  const height = Math.round((640 * 980) / 1380);
+  await expect(canvas(page)).toHaveAttribute("height", String(height));
   await expect(page.getByTestId("camera-center")).toHaveText(
-    `${dungeon.worldWidth / 2}, 720`,
+    `${dungeon.worldWidth / 2}, ${height / (2 * 0.25)}`,
   );
   expect(assetRequests).toHaveLength(initialRequests);
   expect(errors).toEqual([]);
@@ -357,6 +360,10 @@ test("loads a second class, resets held input on blur, and disposes each session
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto("/dungeon/play");
   await expect(page).toHaveURL(/\/characters$/);
+  // The redirect can update the URL before the previous Escape listener unmounts.
+  // Measure the baseline on a fresh selector with no previous game session.
+  await page.reload();
+  await expect(page.getByRole("radio")).toHaveCount(7);
   const cdp = await page.context().newCDPSession(page);
   const objectId = async (expression: string) => {
     const { result } = await cdp.send("Runtime.evaluate", { expression });
@@ -398,7 +405,8 @@ test("loads a second class, resets held input on blur, and disposes each session
   });
 
   for (const name of ["Fire Wizard", "Ice Wizard"]) {
-    expect(await keyboardListeners()).toBe(baselineKeys + 2);
+    // Phaser keydown and keyup plus the in-session Escape shortcut.
+    expect(await keyboardListeners()).toBe(baselineKeys + 3);
     expect(await visibilityListeners()).toBe(baselineVisibility + 1);
     const canvasId = await objectId("document.querySelector('canvas')");
     expect(await listenerCount(canvasId, ["wheel"])).toBe(1);
@@ -437,7 +445,7 @@ test("reports a missing selected sprite and lets the user choose another class",
   page,
 }) => {
   await page.goto("/characters");
-  await page.route("**/assets/characters/fire.png", (route) => route.abort());
+  await page.route("**/assets/wizards-v2/fire.png", (route) => route.abort());
   await selectWizard(page, "Fire Wizard");
   await expect(page.getByRole("alert")).toContainText(
     "The dungeon could not load",

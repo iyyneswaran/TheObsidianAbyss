@@ -2,7 +2,6 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import {
   wizardDirections,
   wizards,
-  wizardSheet,
 } from "../../packages/game-assets/src/wizards.ts";
 import { painter, png, surface } from "../dungeon/pixels.mjs";
 
@@ -525,12 +524,11 @@ function drawWizard(p, id, direction, phase) {
   }
 }
 
-const folder = new URL(
-  "../../apps/web/public/assets/characters/",
-  import.meta.url,
-);
+const folder = new URL("../../assets-source/legacy-wizards/", import.meta.url);
 mkdirSync(folder, { recursive: true });
-const { frameWidth, frameHeight, columns } = wizardSheet;
+const frameWidth = 32,
+  frameHeight = 48,
+  columns = 5;
 for (const wizard of Object.values(wizards)) {
   const sheet = surface(
     frameWidth * columns,

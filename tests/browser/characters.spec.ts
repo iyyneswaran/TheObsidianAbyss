@@ -1,12 +1,11 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "../fixtures/authenticated.js";
 
 test.use({ viewport: { width: 1380, height: 980 } });
 
 test("offers seven visually distinct wizard choices and requires a selection", async ({
   page,
 }) => {
-  await page.goto("/");
-  await page.getByRole("link", { name: "Select Wizard" }).click();
+  await page.goto("/characters");
   await expect(page).toHaveURL(/\/characters$/);
   await expect(page.getByRole("radio")).toHaveCount(7);
   const enter = page.getByRole("button", { name: "Enter Dungeon" });
@@ -23,7 +22,23 @@ test("offers seven visually distinct wizard choices and requires a selection", a
           await image.decode();
           const canvas = new OffscreenCanvas(32, 48);
           const context = canvas.getContext("2d")!;
-          context.drawImage(image, 0, 0);
+          context.drawImage(
+            image,
+            (parseFloat(getComputedStyle(element).backgroundPositionX) *
+              image.width *
+              0.75) /
+              100,
+            (parseFloat(getComputedStyle(element).backgroundPositionY) *
+              image.height *
+              0.5) /
+              100,
+            image.width / 4,
+            image.height / 2,
+            0,
+            0,
+            32,
+            48,
+          );
           const rgba = context.getImageData(0, 0, 32, 48).data;
           return {
             colors: new Set(rgba).size,

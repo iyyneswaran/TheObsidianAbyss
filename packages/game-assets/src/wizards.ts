@@ -29,7 +29,7 @@ function wizard(
     primaryColor,
     secondaryColor,
     spriteKey: `wizard.${id}`,
-    spritePath: `assets/characters/${id}.png`,
+    spritePath: `assets/wizards-v2/${id}.png`,
   };
 }
 
@@ -102,12 +102,16 @@ export const wizardDirections = ["down", "up", "left", "right"] as const;
 export type WizardDirection = (typeof wizardDirections)[number];
 
 export const wizardSheet = {
-  frameWidth: 32,
-  frameHeight: 48,
-  columns: 5,
-  feetX: 16,
-  feetY: 44,
+  frameWidth: 128,
+  frameHeight: 160,
+  columns: 12,
+  feetX: 64,
+  feetY: 154,
 } as const;
+
+// Full source detail is retained; gameplay uses a half-size footprint.
+// Lobby previews explicitly request their own larger scale.
+export const wizardGameplayScale = 0.5;
 
 export function hasWizardFrames(hasFrame: (frame: string) => boolean) {
   for (
@@ -122,10 +126,24 @@ export function hasWizardFrames(hasFrame: (frame: string) => boolean) {
 
 export const wizardAnimations = {
   idle: { frames: [0, 1], frameRate: 2 },
-  walk: { frames: [2, 3, 4, 3], frameRate: 10 },
+  walk: { frames: [5, 3, 6, 3], frameRate: 8 },
+  cast: { frames: [7, 9], frameRate: 7 },
+  hit: { frames: [10], frameRate: 7 },
+  death: { frames: [10, 11], frameRate: 7 },
 } as const;
 
 export type WizardMotion = keyof typeof wizardAnimations;
+
+export function wizardWalkFrames(
+  id: WizardClassId,
+  direction: WizardDirection,
+): readonly number[] {
+  // Defense already has distinct vertical walking poses. Other rows need the
+  // existing stride drawings: their original 2/4 poses barely move the feet.
+  return id === "defense" && (direction === "up" || direction === "down")
+    ? [2, 3, 4, 3]
+    : wizardAnimations.walk.frames;
+}
 
 export function wizardAnimationKey(
   wizardClass: WizardClass,

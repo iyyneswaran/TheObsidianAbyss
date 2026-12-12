@@ -22,8 +22,9 @@ const wait = (ms: number) =>
 
 for (const persistent of [false, true])
   it.skipIf(persistent && !isolatedTestDatabase())(
-    "replicates real multiplayer casts and healing, rejects forged state, and preserves dead and protected seats" +
-      (persistent ? " with account settlement" : ""),
+    persistent
+      ? "replicates real multiplayer casts and healing, rejects forged state, and preserves dead and protected seats with account settlement"
+      : "denies private teams when account services are unavailable",
     async () => {
       const secret = randomBytes(32).toString("hex");
       const url = persistent ? isolatedTestDatabase() : undefined;
@@ -105,6 +106,16 @@ for (const persistent of [false, true])
           return { socket, seat, events, errors };
         };
 
+        if (!persistent) {
+          const headers = await createGuest();
+          const denied = await fetch(gameUrl + "/party/connect", {
+            method: "POST",
+            headers: { ...headers, "content-type": "application/json" },
+            body: JSON.stringify({ action: "create", wizard: "fire" }),
+          });
+          expect(denied.status).toBe(503);
+          return;
+        }
         const cookies: Awaited<ReturnType<typeof createGuest>>[] = [];
         for (let i = 0; i < 5; i++) cookies.push(await createGuest());
         const fire = await connect(cookies[0]!, {

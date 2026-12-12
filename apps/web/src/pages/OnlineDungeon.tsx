@@ -3,7 +3,13 @@ import { Link, Navigate, useNavigate } from "react-router-dom";
 import { ExpeditionMap } from "../components/ExpeditionMap";
 import { PartyConfirm } from "../components/PartyConfirm";
 import { CombatHud, RunSummary } from "../components/CombatHud";
-import { PartyRoster } from "../components/PartyRoster";
+import {
+  RaidRoster,
+  RaidChat,
+  RaidObjectives,
+  RaidProgress,
+} from "../components/RaidPanels";
+import { ClassicMap } from "../components/ClassicMap";
 import type { DungeonDebugInfo } from "../game/dungeon/preview";
 import { usePhaserStage } from "../hooks/usePhaserStage";
 import { party } from "../multiplayer/party";
@@ -17,15 +23,35 @@ const labels = {
   disconnected: "Disconnected",
 };
 
-import { preferences } from "../settings/preferences";
 function OnlineStage() {
-  const { keys } = preferences();
+  const [canvasOnly, setCanvasOnly] = useState(false);
+  const retryWithCanvas = useCallback(() => setCanvasOnly(true), []);
+  return (
+    <RaidStage
+      key={String(canvasOnly)}
+      canvasOnly={canvasOnly}
+      retryWithCanvas={retryWithCanvas}
+    />
+  );
+}
+
+function RaidStage({
+  canvasOnly,
+  retryWithCanvas,
+}: {
+  canvasOnly: boolean;
+  retryWithCanvas: () => void;
+}) {
+  const [map, setMap] = useState("");
   const [progress, setProgress] = useState(0);
   const { exploration } = useParty();
   const [ready, setReady] = useState(false);
   const [error, setError] = useState(false);
   const [debug, setDebug] = useState<DungeonDebugInfo | null>(null);
-  const fail = useCallback(() => setError(true), []);
+  const fail = useCallback(() => {
+    if (canvasOnly) setError(true);
+    else retryWithCanvas();
+  }, [canvasOnly, retryWithCanvas]);
   const load = useCallback(
     async (isActive: () => boolean) => {
       const { createDungeonGame } =
@@ -34,6 +60,9 @@ function OnlineStage() {
         createDungeonGame(
           parent,
           {
+            onMap(image) {
+              if (isActive()) setMap(image);
+            },
             onProgress(value) {
               if (isActive()) setProgress(value);
             },
@@ -49,9 +78,10 @@ function OnlineStage() {
           },
           undefined,
           party,
+          canvasOnly,
         );
     },
-    [fail],
+    [fail, canvasOnly],
   );
   const parent = usePhaserStage(load, fail);
 
@@ -71,25 +101,18 @@ function OnlineStage() {
           </button>
         </p>
       )}
-      <div className="relative mt-5 overflow-hidden rounded-xl border border-gold/40 bg-[#130e1c]">
-        <div
-          ref={parent}
-          className="aspect-video w-full"
-          data-testid="online-stage"
-          data-ready={ready}
-          aria-label="Online dungeon map"
-        />
-        {exploration && <ExpeditionMap exploration={exploration} />}
-        <p className="border-t border-gold/25 bg-panel px-4 py-3 text-sm text-slate-300">
-          {[keys.up, keys.left, keys.down, keys.right].join("")} or arrows to
-          move · Left click or {keys.BASIC} to attack ·{" "}
-          {[keys.SKILL_1, keys.SKILL_2, keys.SKILL_3, keys.ULTIMATE].join(
-            " / ",
-          )}{" "}
-          to cast · {keys.interact} to interact · Scroll to zoom
-          {import.meta.env.DEV && " · F3 for debug"}
-        </p>
-      </div>
+      <div
+        ref={parent}
+        className="raid-stage"
+        data-testid="online-stage"
+        data-ready={ready}
+        aria-label="Online dungeon map"
+      />
+      {exploration ? (
+        <ExpeditionMap exploration={exploration} />
+      ) : (
+        map && <ClassicMap image={map} />
+      )}
       {import.meta.env.DEV && debug?.online && <OnlineDebug info={debug} />}
     </>
   );
@@ -215,38 +238,39 @@ export function OnlineDungeon() {
   const code = session.code || party.rememberedCode;
   useEffect(() => party.restore(), []);
 
+  useEffect(() => {
+    if (session.connection !== "connected") return;
+    party.ping();
+    const timer = window.setInterval(() => party.ping(), 5000);
+    return () => window.clearInterval(timer);
+  }, [session.connection]);
   if (!code && session.connection === "idle")
     return <Navigate to="/party" replace />;
   if (session.phase === "LOBBY") return <Navigate to="/party" replace />;
   return (
-    <main className="mx-auto max-w-[1330px] px-5 py-6 sm:px-6">
-      <header className="mb-4 flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="text-sm text-iris">
-            Team{" "}
-            <span className="font-mono font-semibold" data-testid="online-code">
-              {code}
-            </span>
-          </p>
-          <h1 className="mt-1 font-serif text-4xl sm:text-5xl">
-            Co-op dungeon
-          </h1>
-        </div>
-        <div className="flex items-center gap-3">
-          <p role="status" className="text-sm" data-testid="network-status">
-            {labels[session.connection]}
-          </p>
-          {session.phase === "ACTIVE" && (
-            <button
-              className="action"
-              disabled={session.connection !== "connected"}
-              onClick={() => setConfirm(true)}
-            >
-              Leave Session
-            </button>
-          )}
-        </div>
-      </header>
+    <main className="raid-shell" aria-label="Co-op dungeon">
+      <h1 className="sr-only">Co-op dungeon</h1>
+      <div className="raid-network raid-frame">
+        <span data-testid="network-status">{labels[session.connection]}</span>{" "}
+        {session.connection === "connected" && session.latency !== null && (
+          <span>{session.latency} ms</span>
+        )}
+      </div>
+      <span className="sr-only" data-testid="online-code">
+        {code}
+      </span>
+      {session.phase === "ACTIVE" && (
+        <button
+          className="raid-leave"
+          aria-label="Leave Session"
+          title="Leave Session"
+          disabled={session.connection !== "connected"}
+          onClick={() => setConfirm(true)}
+        >
+          ⇥
+        </button>
+      )}
+      <RaidProgress settlement={session.settlement} />
       {session.error && (
         <p role="alert" className="mb-3 text-sm text-rose-200">
           {session.error}
@@ -265,7 +289,9 @@ export function OnlineDungeon() {
           </Link>
         </div>
       )}
-      {session.members.length > 0 && <PartyRoster session={session} />}
+      {session.members.length > 0 && <RaidRoster session={session} />}
+      <RaidChat session={session} />
+      <RaidObjectives session={session} />
       {session.result && (
         <RunSummary
           settlement={session.settlement}

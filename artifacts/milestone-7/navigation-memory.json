@@ -1,55 +1,55 @@
 {
   "cycles": 8,
   "heapAfterGC": [
-    10796816,
-    11081808,
-    11276000,
-    11398752,
-    11617696,
-    11686844,
-    11739052,
-    11785196
+    11453316,
+    11701564,
+    11972056,
+    12038784,
+    12286860,
+    12369388,
+    12398792,
+    12430756
   ],
   "counters": [
     {
-      "documents": 1,
-      "nodes": 223,
-      "jsEventListeners": 201
+      "documents": 5,
+      "nodes": 309,
+      "jsEventListeners": 195
     },
     {
-      "documents": 1,
-      "nodes": 223,
-      "jsEventListeners": 201
+      "documents": 5,
+      "nodes": 309,
+      "jsEventListeners": 195
     },
     {
-      "documents": 1,
-      "nodes": 223,
-      "jsEventListeners": 201
+      "documents": 5,
+      "nodes": 309,
+      "jsEventListeners": 195
     },
     {
-      "documents": 1,
-      "nodes": 223,
-      "jsEventListeners": 201
+      "documents": 5,
+      "nodes": 309,
+      "jsEventListeners": 195
     },
     {
-      "documents": 1,
-      "nodes": 223,
-      "jsEventListeners": 201
+      "documents": 5,
+      "nodes": 309,
+      "jsEventListeners": 195
     },
     {
-      "documents": 1,
-      "nodes": 223,
-      "jsEventListeners": 201
+      "documents": 5,
+      "nodes": 309,
+      "jsEventListeners": 195
     },
     {
-      "documents": 1,
-      "nodes": 223,
-      "jsEventListeners": 201
+      "documents": 5,
+      "nodes": 309,
+      "jsEventListeners": 195
     },
     {
-      "documents": 1,
-      "nodes": 223,
-      "jsEventListeners": 201
+      "documents": 5,
+      "nodes": 309,
+      "jsEventListeners": 195
     }
   ]
 }

@@ -12,5 +12,17 @@ export function readWizardSelection(state: unknown) {
     typeof state.wizardClassId === "string"
   )
     return findWizard(state.wizardClassId);
-  return undefined;
+  try {
+    return findWizard(localStorage.getItem("abyss.wizard") ?? "");
+  } catch {
+    return undefined;
+  }
+}
+
+export function saveWizardSelection(id: WizardClassId) {
+  try {
+    localStorage.setItem("abyss.wizard", id);
+  } catch {
+    /* Selection still works for this session. */
+  }
 }

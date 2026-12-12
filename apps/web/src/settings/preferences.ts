@@ -28,6 +28,7 @@ export const defaults = {
   numbers: true,
   contrast: false,
   hudScale: 1,
+  quality: "high" as "low" | "medium" | "high",
   volume: levels,
   keys: defaultKeys,
 };
@@ -61,6 +62,8 @@ export function decodePreferences(
       "contrast",
     ] as const)
       if (typeof value[k] === "boolean") result[k] = value[k];
+    if (["low", "medium", "high"].includes(value.quality))
+      result.quality = value.quality;
     result.hudScale = clamp(value.hudScale, 1, 0.85, 1.35);
     for (const k of Object.keys(levels) as Bus[])
       result.volume[k] = clamp(value.volume?.[k], levels[k]);

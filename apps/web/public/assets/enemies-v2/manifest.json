@@ -1,0 +1,46 @@
+[
+  {
+    "name": "lava",
+    "columns": 8,
+    "rows": 4,
+    "frameWidth": 128,
+    "frameHeight": 128,
+    "foot": 118,
+    "scale": 0.5769230769230769,
+    "frames": 32,
+    "status": "candidate"
+  },
+  {
+    "name": "eye-beast",
+    "columns": 8,
+    "rows": 4,
+    "frameWidth": 128,
+    "frameHeight": 128,
+    "foot": 118,
+    "scale": 0.5612244897959183,
+    "frames": 32,
+    "status": "candidate"
+  },
+  {
+    "name": "shadow",
+    "columns": 8,
+    "rows": 4,
+    "frameWidth": 128,
+    "frameHeight": 128,
+    "foot": 118,
+    "scale": 0.5825242718446602,
+    "frames": 32,
+    "status": "candidate"
+  },
+  {
+    "name": "shadow-bat",
+    "columns": 8,
+    "rows": 4,
+    "frameWidth": 128,
+    "frameHeight": 128,
+    "foot": 118,
+    "scale": 0.5741626794258373,
+    "frames": 32,
+    "status": "candidate"
+  }
+]

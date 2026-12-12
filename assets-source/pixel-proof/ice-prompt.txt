@@ -1,0 +1,3 @@
+Built-in image_gen; candidate only.
+
+Ice wizard: white-bearded elder, royal-blue pointed hat and robes, white fur trim, silver frost embroidery and ice-crystal staff. Modern detailed pixel art, hard outlines and controlled shading. Transparent 12-column by 4-row atlas, intended 128x160 cells. Rows front/back/left/right. Columns idle A, idle B, walk left, walk passing, walk right, run left, run right, attack windup, attack release, cast, hit, death. Consistent scale, fixed foot anchor and fully separated cells. No text/grid or smooth illustration. Generated output remains a candidate because directional and effect-margin constraints were not fully satisfied.

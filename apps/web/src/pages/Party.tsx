@@ -4,7 +4,10 @@ import { findWizard, wizards } from "@obsidian/game-assets";
 import { needsIncompleteConfirmation, PARTY_SIZE } from "@obsidian/shared/coop";
 import { PartyConfirm } from "../components/PartyConfirm";
 import { PartyRoster } from "../components/PartyRoster";
-import { readWizardSelection } from "../game/characters/selection";
+import {
+  readWizardSelection,
+  saveWizardSelection,
+} from "../game/characters/selection";
 import { party } from "../multiplayer/party";
 import { useParty } from "../multiplayer/useParty";
 
@@ -16,7 +19,7 @@ export function Party() {
   );
   const [code, setCode] = useState(() => party.rememberedCode);
   const [dungeon, setDungeon] = useState<"classic" | "expedition">(
-    "expedition",
+    website.state?.dungeon === "classic" ? "classic" : "expedition",
   );
   const [confirm, setConfirm] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -32,13 +35,11 @@ export function Party() {
   if (session.phase === "ACTIVE" || session.result)
     return <Navigate to="/dungeon/online" replace />;
   return (
-    <main className="mx-auto max-w-5xl px-5 py-8 sm:px-8">
+    <main className="game-lobby gilt">
       <Link className="text-sm text-iris hover:underline" to="/">
         The Obsidian Abyss
       </Link>
-      <h1 className="mb-6 mt-2 font-serif text-4xl sm:text-5xl">
-        Private teams
-      </h1>
+      <h1 className="mb-6 mt-2 font-serif text-4xl sm:text-5xl">Team Lobby</h1>
       {session.error && (
         <p
           className="mb-5 rounded border border-rose-500/50 bg-rose-950/30 p-3 text-sm text-rose-200"
@@ -102,8 +103,10 @@ export function Party() {
                 }
                 onChange={(event) => {
                   const selected = findWizard(event.target.value);
-                  if (selected)
+                  if (selected) {
+                    saveWizardSelection(selected.id);
                     party.command("wizard", { wizard: selected.id });
+                  }
                 }}
               >
                 {Object.values(wizards).map((item) => (
@@ -165,7 +168,11 @@ export function Party() {
               className="rounded border border-gold/40 bg-panel p-2"
               value={wizard?.id ?? ""}
               disabled={busy}
-              onChange={(event) => setWizard(findWizard(event.target.value))}
+              onChange={(event) => {
+                const chosen = findWizard(event.target.value);
+                setWizard(chosen);
+                if (chosen) saveWizardSelection(chosen.id);
+              }}
             >
               <option value="">Choose a wizard</option>
               {Object.values(wizards).map((item) => (

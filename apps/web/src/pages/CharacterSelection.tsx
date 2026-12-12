@@ -1,8 +1,12 @@
+import { Back, Figure, Purse, Stat } from "../components/Court";
+import { loadouts } from "@obsidian/game-core";
+import { usePageData } from "../progression/common";
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { wizardDirections, wizards, wizardSheet } from "@obsidian/game-assets";
+import { wizards } from "@obsidian/game-assets";
 import {
   readWizardSelection,
+  saveWizardSelection,
   type WizardSelection,
 } from "../game/characters/selection";
 
@@ -21,93 +25,97 @@ export function CharacterSelection() {
     }
   }
 
+  const [role, setRole] = useState("All");
+  const current = selected ?? wizards.fire,
+    kit = loadouts[current.id];
+  const { data } = usePageData<{ level: number }>("/profile");
   return (
-    <main className="mx-auto max-w-6xl px-5 py-7 sm:px-8">
-      <header className="mb-5">
-        <Link
-          className="text-sm text-iris underline-offset-4 hover:underline"
-          to="/"
-        >
-          The Obsidian Abyss
-        </Link>
-        <h1 className="mt-2 font-serif text-4xl font-semibold sm:text-5xl">
-          Select Wizard
-        </h1>
+    <main className="court-screen">
+      <header className="select-head">
+        <Back />
+        <h1>Select Wizard</h1>
+        <Purse />
       </header>
-
-      <fieldset className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <legend className="sr-only">Wizard class</legend>
-        {Object.values(wizards).map((wizard) => (
-          <label
-            key={wizard.id}
-            className="group relative flex min-w-0 cursor-pointer flex-col overflow-hidden rounded-lg border border-gold/35 bg-panel transition-colors hover:border-gold has-checked:border-gold has-checked:ring-1 has-checked:ring-gold has-focus-visible:outline-2 has-focus-visible:outline-offset-4 has-focus-visible:outline-iris"
-          >
-            <input
-              className="sr-only"
-              type="radio"
-              name="wizard"
-              value={wizard.id}
-              aria-label={wizard.name}
-              checked={selected?.id === wizard.id}
-              onChange={() => setSelected(wizard)}
-            />
-            <div
-              className="relative grid h-32 place-items-center border-b border-gold/15 bg-[#121023]"
-              style={{
-                backgroundImage: `radial-gradient(ellipse at 50% 60%, ${wizard.primaryColor}28, transparent 72%)`,
-              }}
+      <div className="select-body">
+        <nav className="court-filters" aria-label="Filter by role">
+          {["All", "Damage", "Control", "Support", "Tank"].map((name, i) => (
+            <button
+              type="button"
+              className="rune"
+              aria-label={name}
+              title={name}
+              aria-pressed={name === role}
+              onClick={() => setRole(name)}
+              key={name}
             >
               <span
-                aria-hidden="true"
-                data-testid={`wizard-preview-${wizard.id}`}
+                className="filter-mark"
                 style={{
-                  display: "block",
-                  width: wizardSheet.frameWidth * 2,
-                  height: wizardSheet.frameHeight * 2,
-                  backgroundImage: `url(${import.meta.env.BASE_URL}${wizard.spritePath})`,
-                  backgroundSize: `${100 * wizardSheet.columns}% ${100 * wizardDirections.length}%`,
-                  backgroundRepeat: "no-repeat",
-                  imageRendering: "pixelated",
+                  backgroundPosition:
+                    "5.85% " + [19.6, 30.8, 41.55, 52.9, 63.8][i] + "%",
                 }}
               />
-              {selected?.id === wizard.id && (
-                <span className="absolute right-2 top-2 rounded bg-[#312539] px-2 py-0.5 text-xs text-[#ffe4ac]">
-                  Selected
-                </span>
-              )}
-            </div>
-            <div className="space-y-1 px-3 py-2.5 sm:px-4">
-              <h2 className="font-serif text-lg font-semibold leading-tight">
-                {wizard.name}
-              </h2>
-              <p
-                className="text-xs font-medium"
-                style={{ color: wizard.primaryColor }}
-              >
-                {wizard.role}
-              </p>
-              <p className="text-xs leading-relaxed text-slate-300">
-                {wizard.description}
-              </p>
-            </div>
-          </label>
-        ))}
-      </fieldset>
-      <footer className="mt-5 flex flex-wrap justify-end gap-2 border-t border-gold/30 pt-4">
+            </button>
+          ))}
+        </nav>
+        <fieldset className="court-select">
+          <legend className="sr-only">Wizard class</legend>
+          {Object.values(wizards)
+            .filter((w) => role === "All" || w.role === role)
+            .map((w) => (
+              <label title={w.name} key={w.id}>
+                <input
+                  type="radio"
+                  className="sr-only"
+                  name="wizard"
+                  aria-label={w.name}
+                  value={w.id}
+                  checked={selected?.id === w.id}
+                  onChange={() => {
+                    setSelected(w);
+                    saveWizardSelection(w.id);
+                  }}
+                />
+                <Figure id={w.id} portrait />
+              </label>
+            ))}
+        </fieldset>
+        <Figure id={current.id} />
+        <section className="wizard-details">
+          <h2>{current.name}</h2>
+          <p>
+            {current.role} <span>Lv. {data?.level}</span>
+          </p>
+          <hr />
+          {current.description}
+          <p className="wizard-skill">{kit.abilities.ULTIMATE.name}</p>
+          <Stat label="Health" value={kit.hp} max={200} />
+          <Stat label="Mana" value={kit.mp} max={180} />
+          <Stat
+            label="Basic damage"
+            value={kit.abilities.BASIC.damage ?? 0}
+            max={32}
+          />
+          <Stat
+            label="Spell range"
+            value={kit.abilities.BASIC.range}
+            max={350}
+          />
+        </section>
+      </div>
+      <footer className="court-actions">
+        <Link to="/">Return to lobby</Link>
+        <button className="plaque" disabled={!selected} onClick={enterDungeon}>
+          Enter Dungeon
+        </button>
         <button
-          className="action"
           disabled={!selected}
-          onClick={() => {
-            if (selected)
-              navigate("/party", {
-                state: { wizardClassId: selected.id } satisfies WizardSelection,
-              });
-          }}
+          onClick={() =>
+            selected &&
+            navigate("/party", { state: { wizardClassId: selected.id } })
+          }
         >
           Play Online
-        </button>
-        <button className="action" disabled={!selected} onClick={enterDungeon}>
-          Enter Dungeon
         </button>
       </footer>
     </main>

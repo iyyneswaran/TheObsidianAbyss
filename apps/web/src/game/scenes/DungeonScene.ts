@@ -19,6 +19,7 @@ import { createDungeonCamera } from "../dungeon/camera";
 import { setupDungeonDebug } from "../dungeon/debug";
 import { expeditionMarkers } from "../dungeon/expeditionMarkers";
 import { createEnvironment } from "../dungeon/environment";
+import { preloadArchitecture, decorateDungeon } from "../dungeon/architecture";
 import {
   dungeonLightKey,
   loadDungeon,
@@ -42,6 +43,7 @@ export class DungeonScene extends Phaser.Scene {
   }
 
   preload() {
+    preloadArchitecture(this);
     this.load.on("progress", (value: number) =>
       this.eventsOut.onProgress?.(value),
     );
@@ -83,6 +85,20 @@ export class DungeonScene extends Phaser.Scene {
           : dungeonPreviewMap;
     const { data, tilemap, layers, tilesets } = loadDungeon(this, asset);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => tilemap.destroy());
+    if (this.online && asset === dungeonCombatMap && this.eventsOut.onMap) {
+      const chart = document.createElement("canvas");
+      chart.width = data.width;
+      chart.height = data.height;
+      const ctx = chart.getContext("2d")!;
+      for (let y = 0; y < data.height; y++)
+        for (let x = 0; x < data.width; x++) {
+          const { terrain } = data.atTile(x, y);
+          if (terrain === "solid" || terrain === "void") continue;
+          ctx.fillStyle = terrain === "lava" ? "#df7739" : "#9476ac";
+          ctx.fillRect(x, y, 1, 1);
+        }
+      this.eventsOut.onMap(chart.toDataURL());
+    }
 
     const rooms = data.zones.flatMap(({ id, kind, properties }) => {
       const { title, cameraX, cameraY } = properties;
@@ -98,15 +114,23 @@ export class DungeonScene extends Phaser.Scene {
     if (!rooms[0])
       throw new Error("Dungeon needs at least one room focus point.");
 
-    const depthAt =
+    const occluders =
       this.wizard || this.online
         ? sortDungeonOccluders(
             this,
             tilemap,
             layers,
             data.zones.filter((z) => z.kind === "world_zone"),
+            true,
           )
         : undefined;
+    const depthAt = occluders?.depthAt;
+    decorateDungeon(
+      this,
+      data,
+      depthAt ?? ((y) => 40 + (y / (data.worldHeight + 1)) * 14),
+      layers.find((layer) => layer.layer.name === "Walls")!,
+    );
     const player =
       this.wizard && depthAt
         ? createPlayer(this, data, this.wizard, depthAt)
@@ -179,6 +203,7 @@ export class DungeonScene extends Phaser.Scene {
       layers,
       tilesets,
       dungeonLightKey(asset),
+      occluders?.refresh,
     );
     const debug = import.meta.env.DEV
       ? setupDungeonDebug(
@@ -239,14 +264,35 @@ export class DungeonScene extends Phaser.Scene {
         online.step(x, y, step);
         if (online.localPosition) {
           if (
-            asset === expeditionMap &&
             Math.hypot(
               view.state.x - online.localPosition.x,
               view.state.y - online.localPosition.y,
             ) > 640
           )
             view.focus(online.localPosition);
-          else view.follow(online.localPosition, step);
+          else {
+            const world = this.online?.world;
+            const boss =
+              world?.combat?.phase &&
+              [...world.combat.enemies.values()].find(
+                (e) => e.kind === "overlord",
+              );
+            const local = online.localPosition;
+            if (
+              boss &&
+              Math.hypot(boss.x - local.x, boss.y - local.y) < 370 &&
+              world?.players.get(this.online!.getSnapshot().playerId)?.life ===
+                "ALIVE"
+            ) {
+              view.follow(
+                {
+                  x: local.x * 0.14 + boss.x * 0.86,
+                  y: local.y * 0.36 + boss.y * 0.64 - 24,
+                },
+                step,
+              );
+            } else view.follow(local, step);
+          }
         }
       } else {
         view.pan(x, y, step);
@@ -280,12 +326,26 @@ export class DungeonScene extends Phaser.Scene {
       updateMarkers?.();
       if (
         import.meta.env.DEV &&
-        updateMarkers &&
+        this.online &&
         Math.floor(elapsed / 1000) !== Math.floor((elapsed - delta) / 1000)
       ) {
         const canvas = this.game.canvas;
         canvas.dataset.objects = String(this.children.length);
-        canvas.dataset.textures = String(this.textures.getTextureKeys().length);
+        const textures = this.textures
+          .getTextureKeys()
+          .map((key) => this.textures.get(key));
+        canvas.dataset.textures = String(textures.length);
+        canvas.dataset.decodedTextureBytes = String(
+          textures.reduce(
+            (total, texture) =>
+              total +
+              texture.source.reduce(
+                (sum, source) => sum + source.width * source.height * 4,
+                0,
+              ),
+            0,
+          ),
+        );
         canvas.dataset.listeners = String(
           this.events
             .eventNames()

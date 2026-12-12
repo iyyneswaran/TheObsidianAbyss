@@ -19,6 +19,15 @@ export function PartyRoster({ session }: { session: PartySnapshot }) {
           >
             {member && wizard ? (
               <>
+                <div
+                  className="lobby-wizard"
+                  style={
+                    {
+                      backgroundImage: "url(/" + wizard.spritePath + ")",
+                      "--wizard-glow": wizard.primaryColor,
+                    } as import("react").CSSProperties
+                  }
+                />
                 <p className="font-semibold text-slate-100">
                   {member.name}
                   {member.id === session.playerId && (

@@ -17,6 +17,28 @@ import { partySpawns } from "./party/simulation.js";
 import { CoopDungeonRoom } from "./rooms/CoopDungeonRoom.js";
 import { TestRoom } from "./rooms/TestRoom.js";
 
+class AccountTransport extends WebSocketTransport {
+  watchAccounts(db: GameProgression["db"]) {
+    this.wss.on("connection", (socket, request) => {
+      let checking = false;
+      const timer = setInterval(() => {
+        if (checking) return;
+        checking = true;
+        void resolveProfile(db, request.headers.cookie)
+          .then((profile) => {
+            if (!profile) socket.close(1008, "Sign in again.");
+          })
+          .catch(() => socket.close(1011, "Account service unavailable."))
+          .finally(() => {
+            checking = false;
+          });
+      }, 60_000);
+      timer.unref();
+      socket.once("close", () => clearInterval(timer));
+    });
+  }
+}
+
 export interface CoopConfig {
   secret: string;
   webOrigin: string;
@@ -42,7 +64,7 @@ export function loadCanonicalMap(combat: boolean | "expedition" = false) {
 export function createGameServer(gracefullyShutdown = true, coop?: CoopConfig) {
   const directory = new PartyDirectory();
   const guests = coop ? createGuestSessions(coop.secret) : undefined;
-  const transport = new WebSocketTransport({
+  const transport = new AccountTransport({
     maxPayload: 8192,
     verifyClient(
       { req }: { req: IncomingMessage },
@@ -54,7 +76,19 @@ export function createGameServer(gracefullyShutdown = true, coop?: CoopConfig) {
         /\/[a-zA-Z0-9_-]+\/([a-zA-Z0-9_-]+)$/,
       )?.[1];
       const room = roomId ? matchMaker.getLocalRoomById(roomId) : undefined;
-      if (!(room instanceof CoopDungeonRoom)) return done(true);
+      if (!(room instanceof CoopDungeonRoom)) {
+        // Standalone protocol-test servers have no account services or game rooms.
+        if (!coop) return done(true);
+        if (
+          !coop.progression ||
+          !isAllowedWebOrigin(req.headers.origin, coop.webOrigin)
+        )
+          return done(false);
+        void resolveProfile(coop.progression.db, req.headers.cookie)
+          .then((profile) => done(Boolean(profile)))
+          .catch(() => done(false));
+        return;
+      }
       const identity = guests?.verify(req.headers.cookie);
       const sessionId = url.searchParams.get("sessionId") ?? "";
       const allowed = Boolean(
@@ -67,12 +101,8 @@ export function createGameServer(gracefullyShutdown = true, coop?: CoopConfig) {
           url.searchParams.get("reconnectionToken"),
         ),
       );
-      if (!allowed || !coop?.progression || !identity) return done(allowed);
-      const cookie = req.headers.cookie;
-      const guestId = /(?:^|;\s*)obsidian_account=/.test(cookie ?? "")
-        ? undefined
-        : identity.guestId;
-      void resolveProfile(coop.progression.db, cookie, guestId)
+      if (!allowed || !coop?.progression || !identity) return done(false);
+      void resolveProfile(coop.progression.db, req.headers.cookie)
         .then((profile) =>
           done(
             Boolean(profile && room.socketProfile(sessionId) === profile.id),
@@ -81,6 +111,7 @@ export function createGameServer(gracefullyShutdown = true, coop?: CoopConfig) {
         .catch(() => done(false));
     },
   });
+  if (coop?.progression) transport.watchAccounts(coop.progression.db);
   const server = new Server({ transport, gracefullyShutdown, greet: false });
   if (coop?.progression) {
     const { db, outbox } = coop.progression;

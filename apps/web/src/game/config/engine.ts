@@ -3,6 +3,18 @@ import { gameViewport } from "@obsidian/game-core";
 
 // Phaser 3.90 does not detach its document visibility callback or canvas wheel listener.
 class RouteGame extends Phaser.Game {
+  private nextBackgroundDraw = 0;
+
+  override step(time: number, delta: number) {
+    // Keep input and scene updates running when another window has focus.
+    if (!document.hasFocus() && time < this.nextBackgroundDraw) {
+      super.headlessStep(time, delta);
+      return;
+    }
+    this.nextBackgroundDraw = time + 100;
+    super.step(time, delta);
+  }
+
   protected override start() {
     const add = document.addEventListener;
     const ownAdd = Object.getOwnPropertyDescriptor(
@@ -50,9 +62,11 @@ export function createPhaserGame(
   parent: HTMLElement,
   scene: Phaser.Types.Scenes.SceneType[],
   options: Pick<Phaser.Types.Core.GameConfig, "backgroundColor" | "input"> = {},
+  immersive = false,
+  canvasOnly = false,
 ) {
-  return new RouteGame({
-    type: Phaser.AUTO,
+  const game = new RouteGame({
+    type: canvasOnly ? Phaser.CANVAS : Phaser.AUTO,
     parent,
     backgroundColor: "#101022",
     ...options,
@@ -62,9 +76,33 @@ export function createPhaserGame(
     audio: { noAudio: true },
     scale: {
       ...gameViewport,
+      ...(immersive
+        ? {
+            height: Math.round(
+              (gameViewport.width * parent.clientHeight) /
+                Math.max(1, parent.clientWidth),
+            ),
+          }
+        : {}),
       mode: Phaser.Scale.FIT,
       autoCenter: Phaser.Scale.CENTER_BOTH,
     },
     scene,
   });
+  if (immersive) {
+    const observer = new ResizeObserver(() => {
+      const height = Math.max(
+        1,
+        Math.round(
+          (gameViewport.width * parent.clientHeight) /
+            Math.max(1, parent.clientWidth),
+        ),
+      );
+      if (game.scale.height !== height)
+        game.scale.setGameSize(gameViewport.width, height);
+    });
+    observer.observe(parent);
+    game.events.once(Phaser.Core.Events.DESTROY, () => observer.disconnect());
+  }
+  return game;
 }

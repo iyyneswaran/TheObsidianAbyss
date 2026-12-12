@@ -12,6 +12,7 @@ import {
 import type { WizardClassId } from "@obsidian/game-assets";
 import {
   castSchema,
+  chatSchema,
   classSelectionSchema,
   CoopPlayer,
   CoopState,
@@ -60,6 +61,7 @@ interface Member extends Seat {
   client: Client;
   input: InputState;
   drops: number[];
+  chatAfter?: number;
   disconnected?: { token: string; expires: number; retryAt: number };
 }
 
@@ -70,6 +72,7 @@ export class CoopDungeonRoom extends Room<{ state: CoopState }> {
   private options!: CoopRoomOptions;
   private pending = new Map<string, Seat>();
   private members = new Map<string, Member>();
+  private chatSequence = 0;
   private run?: CombatRun;
   private progression?: RunProgression;
   private readonly stepCosts = new Float32Array(256);
@@ -147,6 +150,41 @@ export class CoopDungeonRoom extends Room<{ state: CoopState }> {
     }, stepMs);
     this.logEvent("room.created");
 
+    this.onMessage("chat", (client, body: unknown) => {
+      const member = this.owner(client);
+      const message = chatSchema.safeParse(body);
+      const player = member && this.state.players.get(member.playerId);
+      if (
+        !member ||
+        !player ||
+        !message.success ||
+        this.state.phase !== "ACTIVE"
+      )
+        return;
+      const now = performance.now();
+      if (now < (member.chatAfter ?? 0)) {
+        client.send(
+          "chat_notice",
+          "Wait a moment before sending another message.",
+        );
+        return;
+      }
+      member.chatAfter = now + 900;
+      this.broadcast("chat", {
+        id: ++this.chatSequence,
+        name: player.name,
+        slot: member.slot,
+        text: message.data.text,
+      });
+    });
+    this.onMessage("latency", (client, sent: unknown) => {
+      if (
+        this.owner(client) &&
+        typeof sent === "number" &&
+        Number.isFinite(sent)
+      )
+        client.send("latency", sent);
+    });
     this.onMessage("move", (client, message: unknown) => {
       const member = this.owner(client);
       if (!member || this.state.phase !== "ACTIVE") return;

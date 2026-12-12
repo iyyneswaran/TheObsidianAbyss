@@ -1,3 +1,4 @@
+import { preferences } from "../../settings/preferences";
 import Phaser from "phaser";
 import type { DungeonMap, TiledTileset } from "@obsidian/game-core";
 
@@ -7,6 +8,7 @@ export function createEnvironment(
   layers: Phaser.Tilemaps.TilemapLayer[],
   tilesets: TiledTileset[],
   lightKey: string,
+  refresh?: (tile: Phaser.Tilemaps.Tile) => void,
 ) {
   const clips = new Map<
     number,
@@ -124,18 +126,28 @@ export function createEnvironment(
   let nextUpdate = 0;
   return (elapsed: number) => {
     if (elapsed < nextUpdate) return;
-    nextUpdate = elapsed + 50;
+    nextUpdate =
+      elapsed + { low: 150, medium: 85, high: 50 }[preferences().quality];
     for (const clip of clips.values()) {
       const frame = clip.frames.find(
         ({ until }) => elapsed % clip.duration < until,
       );
       if (!frame || frame.gid === clip.current) continue;
       clip.current = frame.gid;
-      for (const tile of clip.tiles) tile.index = frame.gid;
+      for (const tile of clip.tiles) {
+        tile.index = frame.gid;
+        refresh?.(tile);
+      }
     }
     for (const { image, phase, alpha, amplitude, speed } of lights) {
       if (!scene.cameras.main.worldView.contains(image.x, image.y)) continue;
-      image.setAlpha(alpha + Math.sin(elapsed * speed + phase) * amplitude);
+      image.setAlpha(
+        (alpha +
+          (preferences().reducedMotion
+            ? 0
+            : Math.sin(elapsed * speed + phase) * amplitude)) *
+          { low: 0.48, medium: 0.76, high: 1 }[preferences().quality],
+      );
     }
   };
 }

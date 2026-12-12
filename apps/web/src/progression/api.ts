@@ -22,6 +22,8 @@ export async function api<T>(path: string, body?: object): Promise<T> {
       : {}),
   });
   if (!response.ok) {
+    if (response.status === 401 && !path.startsWith("/auth/"))
+      window.dispatchEvent(new Event("account-expired"));
     const data = (await response.json().catch(() => undefined)) as
       { error?: string } | undefined;
     throw new ApiError(
@@ -32,16 +34,6 @@ export async function api<T>(path: string, body?: object): Promise<T> {
   return (response.status === 204 ? undefined : await response.json()) as T;
 }
 
-let guest: Promise<unknown> | undefined;
-export async function progression<T>(path: string): Promise<T> {
-  try {
-    return await api<T>(path);
-  } catch (error) {
-    if (!(error instanceof ApiError) || error.status !== 401) throw error;
-    guest ??= api("/session/guest", {}).finally(() => {
-      guest = undefined;
-    });
-    await guest;
-    return api<T>(path);
-  }
+export function progression<T>(path: string): Promise<T> {
+  return api<T>(path);
 }
