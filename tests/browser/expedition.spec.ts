@@ -336,12 +336,27 @@ async function journey(t: Team, full: boolean) {
         ).toBeLessThan(hp);
       }
       if (i === 3 && j === 2) {
-        await leader.keyboard.press("r");
-        await wait(140);
-        const mp = (await inspect(t)).team[0]!.mp;
-        await mark(t, room + "_shrine", 0);
+        // Measure the actual debit before testing restoration. A background
+        // browser can take longer than a render frame to deliver the cast.
+        const caster = (await inspect(t)).team.find((p) => p.hp > 0)!;
+        const seat = t.pages[caster.slot]!;
+        await seat.bringToFront();
+        const mana = async () =>
+          (await inspect(t)).team.find((p) => p.slot === caster.slot)!.mp;
+        let mp = caster.mp;
+        await expect
+          .poll(
+            async () => {
+              mp = await mana();
+              if (mp >= caster.mp) await seat.keyboard.press("r");
+              return mp;
+            },
+            { timeout: 12000, intervals: [100, 200, 350] },
+          )
+          .toBeLessThan(caster.mp);
+        await mark(t, room + "_shrine", caster.slot);
         await advance(t, 60);
-        expect((await inspect(t)).team[0]!.mp).toBeGreaterThan(mp);
+        expect(await mana()).toBeGreaterThan(mp);
       } else {
         if (full && room === "furnace-vault")
           await capture(leader, "elite-encounter");

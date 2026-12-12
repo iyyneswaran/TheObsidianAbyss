@@ -1,6 +1,11 @@
 import { createEndpoint, createRouter, matchMaker } from "@colyseus/core";
 import { resolveProfile } from "@obsidian/progression";
-import { COOP_ROOM, partyRequestSchema } from "@obsidian/shared/coop";
+import {
+  ARENA_ROOM,
+  COOP_ROOM,
+  partyRequestSchema,
+} from "@obsidian/shared/coop";
+import type { ArenaRoom } from "../rooms/ArenaRoom.js";
 import {
   createRequestLimit,
   isAllowedWebOrigin,
@@ -51,6 +56,7 @@ export function partyRouter(
 ) {
   const allowGuest = createRequestLimit(16, 60_000, 4096);
   const allowTotal = createRequestLimit(360, 60_000, 1);
+  let arena: Promise<ArenaRoom> | undefined;
 
   return createRouter({
     health: createEndpoint("/health", { method: "GET" }, async () =>
@@ -137,6 +143,31 @@ export function partyRouter(
             directory.connecting.add(key);
             profileLock = key;
           }
+          if (data.action === "arena") {
+            arena ??= matchMaker
+              .createRoom(ARENA_ROOM, {})
+              .then(
+                (listing) =>
+                  matchMaker.getLocalRoomById(listing.roomId) as ArenaRoom,
+              )
+              .catch((error: unknown) => {
+                arena = undefined;
+                throw error;
+              });
+            return json(
+              await (
+                await arena
+              ).reserve(guestId, {
+                id: profile.id,
+                displayName: profile.displayName,
+              }),
+            );
+          }
+          if (arena && (await arena).hasProfile(profile.id))
+            throw new PartyError(
+              409,
+              "Leave the arena before entering a dungeon team.",
+            );
           if (data.action === "create") {
             if (directory.rooms.size + directory.creating >= maxRooms)
               throw new PartyError(503, "The team server is at capacity.");

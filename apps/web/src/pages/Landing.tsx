@@ -67,6 +67,9 @@ export function Landing() {
         >
           Multiplayer
         </Link>
+        <Link to="/arena" className="plaque">
+          Battle Arena
+        </Link>
         <Link to="/characters" className="plaque">
           Change Wizard
         </Link>

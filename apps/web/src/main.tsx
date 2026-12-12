@@ -14,6 +14,7 @@ import { CharacterSelection } from "./pages/CharacterSelection";
 import { Dungeon, PlayDungeon } from "./pages/Dungeon";
 import { PixelProof } from "./pages/PixelProof";
 import { Landing } from "./pages/Landing";
+import { Arena } from "./pages/Arena";
 import { Playground } from "./pages/Playground";
 import { Party } from "./pages/Party";
 import { OnlineDungeon } from "./pages/OnlineDungeon";
@@ -31,6 +32,7 @@ import "@fontsource/macondo/latin-400.css";
 import "@fontsource/cormorant-garamond/latin-500.css";
 import "./styles/court.css";
 import "./styles/court-panels.css";
+import "./styles/arena.css";
 
 function GameScreenTheme() {
   const { pathname } = useLocation();
@@ -64,7 +66,7 @@ function SettingsNavigation() {
     window.addEventListener("keydown", escape);
     return () => window.removeEventListener("keydown", escape);
   }, [immersive]);
-  if (["/", "/settings", "/vault", "/characters"].includes(pathname))
+  if (["/", "/arena", "/settings", "/vault", "/characters"].includes(pathname))
     return null;
   return (
     <>
@@ -140,6 +142,7 @@ createRoot(document.getElementById("root")!).render(
               <Route path="/dungeon/play" element={<PlayDungeon />} />
               <Route path="/characters" element={<CharacterSelection />} />
               <Route path="/party" element={<Party />} />
+              <Route path="/arena" element={<Arena />} />
               <Route path="/dungeon/online" element={<OnlineDungeon />} />
               <Route path="/profile" element={<Profile />} />
               <Route path="/store" element={<Store />} />

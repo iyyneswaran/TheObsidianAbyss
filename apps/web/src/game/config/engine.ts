@@ -64,6 +64,7 @@ export function createPhaserGame(
   options: Pick<Phaser.Types.Core.GameConfig, "backgroundColor" | "input"> = {},
   immersive = false,
   canvasOnly = false,
+  viewport: { width: number; height: number } = gameViewport,
 ) {
   const game = new RouteGame({
     type: canvasOnly ? Phaser.CANVAS : Phaser.AUTO,
@@ -75,11 +76,12 @@ export function createPhaserGame(
     banner: false,
     audio: { noAudio: true },
     scale: {
-      ...gameViewport,
+      width: viewport.width,
+      height: viewport.height,
       ...(immersive
         ? {
             height: Math.round(
-              (gameViewport.width * parent.clientHeight) /
+              (viewport.width * parent.clientHeight) /
                 Math.max(1, parent.clientWidth),
             ),
           }
@@ -94,12 +96,12 @@ export function createPhaserGame(
       const height = Math.max(
         1,
         Math.round(
-          (gameViewport.width * parent.clientHeight) /
+          (viewport.width * parent.clientHeight) /
             Math.max(1, parent.clientWidth),
         ),
       );
       if (game.scale.height !== height)
-        game.scale.setGameSize(gameViewport.width, height);
+        game.scale.setGameSize(viewport.width, height);
     });
     observer.observe(parent);
     game.events.once(Phaser.Core.Events.DESTROY, () => observer.disconnect());

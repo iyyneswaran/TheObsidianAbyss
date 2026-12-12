@@ -23,6 +23,7 @@ export const wizardClassSchema = z.enum(
   Object.keys(wizards) as [WizardClassId, ...WizardClassId[]],
 );
 export const partyRequestSchema = z.discriminatedUnion("action", [
+  z.strictObject({ action: z.literal("arena") }),
   z.strictObject({
     action: z.literal("create"),
     wizard: wizardClassSchema,
@@ -67,6 +68,39 @@ export const movementSchema = z.strictObject({
   vertical: directionSchema,
 });
 export type MoveInput = z.infer<typeof movementSchema>;
+
+export const ARENA_ROOM = "battle_arena";
+export const arenaCommand = z.discriminatedUnion("action", [
+  z.strictObject({
+    action: z.literal("create"),
+    size: z.union([z.literal(2), z.literal(4)]),
+    wizard: wizardClassSchema,
+  }),
+  z.strictObject({
+    action: z.literal("join"),
+    code: teamCodeSchema,
+    wizard: wizardClassSchema,
+  }),
+  z.strictObject({ action: z.literal("wizard"), wizard: wizardClassSchema }),
+  z.strictObject({ action: z.literal("challenge"), code: teamCodeSchema }),
+  z.strictObject({
+    action: z.enum(["find", "host", "cancel", "leave", "return"]),
+  }),
+]);
+export type ArenaCommand = z.infer<typeof arenaCommand>;
+export interface ArenaMember {
+  id: string;
+  name: string;
+  wizard: WizardClassId;
+}
+export interface ArenaLobby {
+  me: string;
+  code: string;
+  size: 2 | 4;
+  members: ArenaMember[];
+  queue: "open" | "auto" | "private" | "battle";
+  challenge: string;
+}
 
 export type PartyPhase = "LOBBY" | "STARTING" | "ACTIVE" | "ENDED";
 export type PlayerConnection = "CONNECTED" | "DISCONNECTED_PROTECTED" | "LEFT";

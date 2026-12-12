@@ -124,6 +124,13 @@ class PartyRequestError extends Error {
   }
 }
 
+export async function connectArena() {
+  await checkedRequest(apiUrl("/session/guest"));
+  const seat = await requestSeat({ action: "arena" }, () => true);
+  const { Client } = await import("@colyseus/sdk");
+  return new Client(endpoint).consumeSeatReservation(seat);
+}
+
 async function requestSeat(request: PartyRequest, isCurrent: () => boolean) {
   const url = new URL("/party/connect", gameHttp);
   for (let attempt = 0; ; attempt++) {

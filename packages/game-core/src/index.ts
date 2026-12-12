@@ -5,3 +5,4 @@ export * from "./dungeon.js";
 export * from "./expedition.js";
 export * from "./movement.js";
 export * from "./combat/index.js";
+export * from "./arena.js";

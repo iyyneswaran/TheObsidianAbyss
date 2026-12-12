@@ -5,7 +5,8 @@ import { WebSocketTransport } from "@colyseus/ws-transport";
 import { readDungeonMap, type TiledDungeonMap } from "@obsidian/game-core";
 import { resolveProfile } from "@obsidian/progression";
 import { TEST_ROOM } from "@obsidian/shared";
-import { COOP_ROOM } from "@obsidian/shared/coop";
+import { ARENA_ROOM, COOP_ROOM } from "@obsidian/shared/coop";
+import { ArenaRoom } from "./rooms/ArenaRoom.js";
 import {
   createGuestSessions,
   isAllowedWebOrigin,
@@ -76,7 +77,7 @@ export function createGameServer(gracefullyShutdown = true, coop?: CoopConfig) {
         /\/[a-zA-Z0-9_-]+\/([a-zA-Z0-9_-]+)$/,
       )?.[1];
       const room = roomId ? matchMaker.getLocalRoomById(roomId) : undefined;
-      if (!(room instanceof CoopDungeonRoom)) {
+      if (!(room instanceof CoopDungeonRoom || room instanceof ArenaRoom)) {
         // Standalone protocol-test servers have no account services or game rooms.
         if (!coop) return done(true);
         if (
@@ -126,6 +127,7 @@ export function createGameServer(gracefullyShutdown = true, coop?: CoopConfig) {
   }
   server.define(TEST_ROOM, TestRoom);
   if (coop && guests) {
+    server.define(ARENA_ROOM, ArenaRoom);
     const map = loadCanonicalMap(true);
     server.router = partyRouter(
       directory,
