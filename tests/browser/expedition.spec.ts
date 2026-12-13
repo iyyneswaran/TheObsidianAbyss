@@ -145,6 +145,13 @@ async function fight(t: Team, encounter: string) {
       living.map(async (p) => {
         const canvas = p.getByTestId("online-stage").locator("canvas");
         await canvas.click({ position: { x: 545, y: 360 } });
+        // Clear clustered packs before the squishier lightning party is surrounded.
+        if (
+          encounter !== "boss" &&
+          k % 5 === 0 &&
+          state.mobs.filter((m) => m.encounter === encounter).length > 1
+        )
+          await p.keyboard.press("q");
         // Break a summoned pack surrounding the boss using the real area spells.
         if (encounter === "boss" && k > 24) {
           await p.keyboard.press("r");

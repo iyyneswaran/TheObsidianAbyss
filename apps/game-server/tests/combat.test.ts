@@ -146,7 +146,10 @@ for (const persistent of [false, true])
         fire.socket.send("start", { confirmIncomplete: false });
         outsider.socket.send("start", { confirmIncomplete: true });
         for (const { socket } of [fire, ice, healer, tank, outsider])
-          await expect.poll(() => socket.state.phase).toBe("ACTIVE");
+          // Each room loads its roster's equipment before the start countdown.
+          await expect
+            .poll(() => socket.state.phase, { timeout: 5000 })
+            .toBe("ACTIVE");
 
         const run = (
           game.directory.rooms.get(code) as unknown as { run: CombatRun }

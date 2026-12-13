@@ -12,7 +12,11 @@ import {
   zone,
 } from "../fixtures/dungeon.js";
 
-test.use({ viewport: { width: 1380, height: 980 } });
+// Use Phaser Canvas for long collision traversals on software-rendered CI.
+test.use({
+  launchOptions: { args: ["--disable-webgl"] },
+  viewport: { width: 1380, height: 980 },
+});
 const output = "artifacts/milestone-2/";
 const spawn = resolvePlayerSpawn(dungeon);
 const { tileWidth, tileHeight } = dungeon;

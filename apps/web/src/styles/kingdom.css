@@ -1,0 +1,322 @@
+.kingdom {
+  position: fixed;
+  inset: 0;
+  background: #041316;
+  overflow: hidden;
+  color: var(--ivory);
+  font: 500 clamp(16px, 1.28vw, 24px)/1.2 var(--book);
+}
+.king-stage {
+  position: absolute;
+  inset: 0;
+}
+.kingdom:has(.king-window) .king-stage {
+  pointer-events: none;
+}
+.king-stage canvas {
+  image-rendering: pixelated;
+  cursor: crosshair;
+}
+.king-head,
+.king-nav,
+.king-wallet,
+.king-chat,
+.king-window,
+.king-notice,
+.king-prompt,
+.king-loading {
+  position: absolute;
+}
+.king-head,
+.king-wallet,
+.king-nav,
+.king-row,
+.king-nav button,
+.kingdom form,
+.king-items,
+.king-items span {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+}
+.king-head,
+.king-wallet,
+.king-nav button,
+.king-window,
+.king-notice,
+.king-prompt span,
+.king-chat button,
+.king-chat p,
+.king-loading {
+  background: var(--jade);
+  box-shadow: 0 4px 15px #020c19a3;
+}
+.king-head,
+.king-window {
+  --corner: 35px;
+}
+.king-head {
+  left: 1.6%;
+  top: 2.5%;
+  padding: 0.45em 1.3em 0.45em 0.9em;
+}
+.king-head a {
+  font: 2em var(--script);
+  color: #ffdc8c;
+  border-right: 1px solid var(--line);
+  padding-right: 0.38em;
+}
+.king-head h1,
+.king-window h2,
+.king-nav,
+.king-wallet,
+.king-notice,
+.king-prompt,
+.king-chat button,
+.king-loading {
+  font-family: var(--script);
+}
+.king-head h1 {
+  font-size: 1.33em;
+  color: #ffe0a3;
+}
+.king-head small {
+  color: #c6e6e0;
+  font-size: 0.9em;
+}
+.king-nav {
+  right: 1.6%;
+  top: 2.5%;
+}
+.kingdom button {
+  cursor: pointer;
+  color: var(--ivory);
+}
+.kingdom button:disabled {
+  opacity: 0.56;
+  cursor: default;
+}
+.kingdom button:enabled:hover,
+.king-head a:hover {
+  filter: brightness(1.32);
+  color: #ffde93;
+}
+.king-nav button,
+.king-wallet,
+.king-prompt span,
+.king-chat button,
+.king-chat p,
+.king-notice,
+.king-loading {
+  border: 1px solid var(--metal);
+  border-radius: 0.34em;
+  padding: 0.46em 0.83em;
+}
+.king-nav button {
+  height: 2.65em;
+}
+.kingdom kbd {
+  font: 0.8em var(--script);
+  border: 1px solid var(--line);
+  color: #f8dc92;
+  border-radius: 0.26em;
+  padding: 0.13em 0.31em;
+}
+.king-icon {
+  display: inline-block;
+  width: 1.85em;
+  aspect-ratio: 1;
+  background: url("/assets/kingdom/items.png") 0 0/400% 200% no-repeat;
+  flex: none;
+}
+.king-wallet {
+  bottom: 3%;
+  right: 1.6%;
+  color: #ffdc94;
+}
+.king-chat {
+  bottom: 3%;
+  left: 1.6%;
+  max-width: 26%;
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+}
+.king-chat p {
+  font-size: 0.94em;
+  overflow-wrap: anywhere;
+  max-height: 3.8em;
+  overflow: hidden;
+}
+.king-chat b,
+.king-window b {
+  color: #ffda8e;
+}
+.king-chat kbd {
+  margin-left: 0.4em;
+}
+.king-prompt,
+.king-window,
+.king-notice,
+.king-loading {
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+}
+.king-prompt {
+  bottom: 3%;
+  width: min(40%, 440px);
+  display: grid;
+  justify-items: center;
+}
+.king-prompt .plaque {
+  width: 100%;
+  display: block;
+  padding: 0.6em 9%;
+  font-size: 1.2em;
+  text-shadow: 0 1px 2px #000;
+}
+.king-prompt span {
+  font-size: 0.93em;
+}
+.king-notice {
+  bottom: 16%;
+  z-index: 5;
+  pointer-events: none;
+  color: #ffdf95;
+}
+.king-loading {
+  top: 50%;
+  font-size: 1.5em;
+}
+.king-window {
+  transform: translate(-50%, -50%);
+  top: 50%;
+  width: min(92%, 475px);
+  display: grid;
+  gap: 0.8em;
+  padding: 1.8em;
+  box-shadow:
+    0 0 0 120vmax #01071670,
+    0 10px 35px #020917cc;
+  z-index: 3;
+  max-height: 88dvh;
+  overflow: auto;
+}
+.king-window h2 {
+  font-size: 1.65em;
+  color: #ffdf9a;
+  padding-inline: 0.7em;
+}
+.king-window .king-close {
+  position: absolute;
+  right: 12px;
+  top: 6px;
+  font-size: 1.7em;
+  padding: 0.1em 0.35em;
+  line-height: 1;
+}
+.king-window button:not(.king-close, .plaque),
+.king-window input,
+.king-window select {
+  background: #03141bf5;
+  color: var(--ivory);
+  border: 1px solid var(--metal);
+  border-radius: 0.35em;
+  padding: 0.46em 0.62em;
+  font: 1em var(--script);
+}
+.king-window small {
+  font-size: 0.92em;
+  color: #c4e3de;
+}
+.king-window label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.king-window select,
+.king-window input {
+  width: 59%;
+  min-width: 0;
+}
+.king-window input {
+  flex: 1;
+}
+.king-messages {
+  overflow-wrap: anywhere;
+  text-align: left;
+  max-height: 30vh;
+  overflow: auto;
+}
+.king-items {
+  justify-content: space-around;
+  flex-wrap: wrap;
+}
+.king-items span {
+  gap: 0.18em;
+}
+.king-row {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 0.26em;
+}
+.king-row b {
+  margin-left: auto;
+}
+.king-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5em;
+}
+@media (max-width: 760px) {
+  .kingdom {
+    font-size: 14px;
+  }
+  .king-head {
+    left: 3%;
+    padding: 0.4em 0.8em;
+  }
+  .king-head h1 {
+    font-size: 1.05em;
+  }
+  .king-nav {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    max-width: 48%;
+    gap: 4px;
+  }
+  .king-nav button {
+    padding: 0.4em;
+    height: 2.25em;
+  }
+  .king-nav kbd,
+  .king-chat kbd,
+  .king-nav i {
+    display: none;
+  }
+  .king-prompt {
+    width: 95%;
+    bottom: 10%;
+  }
+  .king-notice {
+    top: 16%;
+    width: max-content;
+    max-width: 94%;
+  }
+  .king-window {
+    padding: 1.45em;
+  }
+}
+@media (max-aspect-ratio: 1/1) {
+  .king-stage {
+    top: 16%;
+    bottom: 18%;
+  }
+  .king-chat {
+    max-width: 70%;
+    bottom: 3%;
+  }
+  .king-head {
+    top: 3%;
+  }
+}

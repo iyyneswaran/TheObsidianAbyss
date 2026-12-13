@@ -59,6 +59,7 @@ model PlayerProfile {
   updatedAt      DateTime            @updatedAt @db.Timestamptz(3)
   account        PlayerAccount?      @relation(fields: [accountId], references: [id], onDelete: Restrict)
   wallet         Wallet?
+  kingdom        KingdomBag?
   ledger         WalletTransaction[]
   ownership      OwnedAbility[]
   loadouts       EquippedLoadout[]
@@ -67,6 +68,20 @@ model PlayerProfile {
   claims         QuestClaim[]
   participants   RunParticipant[]
   events         ProcessedGameEvent[]
+}
+
+model KingdomBag {
+  profileId String @id @db.Uuid
+  profile PlayerProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  marks Int @default(12)
+  fish Int @default(0)
+  shard Int @default(0)
+  mint Int @default(1)
+  tonic Int @default(0)
+  charm Int @default(0)
+  grotto Int @default(-1)
+  vault Int @default(-1)
+  swiftUntil DateTime? @db.Timestamptz(3)
 }
 
 model PlayerSession {

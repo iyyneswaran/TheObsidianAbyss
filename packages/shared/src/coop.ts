@@ -23,6 +23,7 @@ export const wizardClassSchema = z.enum(
   Object.keys(wizards) as [WizardClassId, ...WizardClassId[]],
 );
 export const partyRequestSchema = z.discriminatedUnion("action", [
+  z.strictObject({ action: z.literal("kingdom"), wizard: wizardClassSchema }),
   z.strictObject({ action: z.literal("arena") }),
   z.strictObject({
     action: z.literal("create"),
@@ -70,6 +71,44 @@ export const movementSchema = z.strictObject({
 export type MoveInput = z.infer<typeof movementSchema>;
 
 export const ARENA_ROOM = "battle_arena";
+export const KINGDOM_ROOM = "arcane_kingdom";
+const itemSchema = z.enum(["fish", "mint", "shard", "tonic", "charm"]);
+export const kingdomCommand = z.discriminatedUnion("action", [
+  z.strictObject({
+    action: z.literal("walk"),
+    x: z.number().finite().min(0).max(1586),
+    y: z.number().finite().min(0).max(992),
+  }),
+  z.strictObject({
+    action: z.literal("offer"),
+    target: z.string().uuid(),
+    give: itemSchema,
+    want: itemSchema,
+  }),
+  z.strictObject({
+    action: z.enum(["accept", "cancel"]),
+    id: z.string().uuid(),
+  }),
+  z.strictObject({
+    action: z.enum([
+      "enter",
+      "travel",
+      "fish",
+      "reel",
+      "loot",
+      "buyMint",
+      "buyShard",
+      "sellFish",
+      "sellTonic",
+      "sellCharm",
+      "brew",
+      "forge",
+      "drink",
+      "store",
+    ]),
+  }),
+]);
+export type KingdomCommand = z.infer<typeof kingdomCommand>;
 export const arenaCommand = z.discriminatedUnion("action", [
   z.strictObject({
     action: z.literal("create"),

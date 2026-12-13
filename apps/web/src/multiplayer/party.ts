@@ -124,6 +124,15 @@ class PartyRequestError extends Error {
   }
 }
 
+export async function connectKingdom(wizard: WizardClassId) {
+  await checkedRequest(apiUrl("/session/guest"));
+  const seat = await requestSeat({ action: "kingdom", wizard }, () => true);
+  const { Client } = await import("@colyseus/sdk");
+  return {
+    room: await new Client(endpoint).consumeSeatReservation(seat),
+    id: seat.playerId,
+  };
+}
 export async function connectArena() {
   await checkedRequest(apiUrl("/session/guest"));
   const seat = await requestSeat({ action: "arena" }, () => true);

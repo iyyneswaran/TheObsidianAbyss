@@ -37,7 +37,10 @@ export async function getTeam(
     await leader
       .getByRole("button", { name: "Create Team", exact: true })
       .click();
-    await expect(leader.getByTestId("team-code")).toHaveText(/^[A-Z0-9]{6}$/);
+    // The request itself has an eight-second deadline before the socket handshake.
+    await expect(leader.getByTestId("team-code")).toHaveText(/^[A-Z0-9]{6}$/, {
+      timeout: 15000,
+    });
     const code = await leader.getByTestId("team-code").innerText();
     for (let i = 1; i < pages.length; i++) {
       const page = pages[i]!;

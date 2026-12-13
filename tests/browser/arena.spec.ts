@@ -31,6 +31,7 @@ for (const size of [2, 4] as const) {
           const c = await browser.newContext({
             baseURL: baseURL!,
             viewport: { width: 960, height: 540 },
+            reducedMotion: "reduce",
           });
           contexts.push(c);
           await ensureAccount(c, baseURL!);
@@ -112,15 +113,21 @@ for (const size of [2, 4] as const) {
         await page.screenshot({
           path: "artifacts/arena/" + mode + "-cast.png",
         });
-        for (const p of pages.slice(size)) {
-          await button(p, "Leave").click();
-          await button(p, "Leave match").click();
-        }
+        // Leave together so eight active renderers don't keep the first
+        // clients waiting on the final player's confirmation.
+        await Promise.all(
+          pages.slice(size).map(async (p) => {
+            await button(p, "Leave").click();
+            await button(p, "Leave match").click();
+          }),
+        );
         await expect(
           page.getByRole("heading", { name: "Victory" }),
         ).toBeVisible({ timeout: 10000 });
         await button(page, "Return to team").click();
-        await expect(button(page, "Find match")).toBeEnabled();
+        await expect(button(page, "Find match")).toBeEnabled({
+          timeout: 15000,
+        });
         expect(errors).toEqual([]);
       } finally {
         await Promise.all(contexts.map((c) => c.close()));

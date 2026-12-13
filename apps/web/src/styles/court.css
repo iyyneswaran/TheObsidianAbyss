@@ -227,8 +227,8 @@ select {
 .court-menu {
   left: 36%;
   width: 28%;
-  top: 48%;
-  gap: 1.8vh;
+  top: 44%;
+  gap: 1.3vh;
   grid-auto-rows: 6.3vh;
 }
 .court-menu .plaque {
