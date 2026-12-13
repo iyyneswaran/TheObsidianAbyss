@@ -1,0 +1,263 @@
+.sky {
+  position: fixed;
+  inset: 0;
+  isolation: isolate;
+  overflow: auto;
+  color: var(--ivory);
+  background: #0a282e;
+  font: 600 clamp(16px, 1.32vw, 23px)/1.25 var(--book);
+  text-shadow: 0 2px 3px #000;
+}
+.sky-stage,
+.sky-stage canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+  touch-action: none;
+}
+.sky-stage {
+  z-index: -1;
+}
+.sky .gilt,
+.sky-bar {
+  background: #02161bea;
+  box-shadow: 0 4px 28px #030d1e77;
+}
+.sky .gilt {
+  outline: 1px solid var(--line);
+}
+.sky-panel {
+  display: grid;
+  align-items: center;
+  justify-items: stretch;
+  text-align: center;
+  gap: clamp(7px, 1.55vh, 22px);
+  width: clamp(390px, 35vw, 620px);
+  padding: clamp(22px, 3vw, 64px);
+  margin: 12vh 0 5vh 6vw;
+}
+.sky h1,
+.sky h2,
+.sky h3,
+.sky strong,
+.sky b {
+  font: 400 1.42em/1.15 var(--script);
+  color: #ffdd92;
+}
+.sky h1 {
+  font-size: 2em;
+}
+.sky .plaque {
+  font-size: 1.13em;
+  min-height: 42px;
+}
+.sky-back {
+  position: absolute;
+  top: 3vh;
+  left: 5vw;
+  width: 165px;
+}
+.sky-kicker {
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  font-size: 0.77em;
+}
+.sky form,
+.sky-modes,
+.sky-portraits,
+.sky-member,
+.sky-spells,
+.sky-stats,
+.sky-spells span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+}
+.sky-modes button,
+.sky form input,
+.sky form button,
+.sky-portraits button {
+  background: #06191e;
+  border: 1px solid var(--line);
+  border-radius: 0.35em;
+  flex: 1;
+  padding: 0.4em;
+  min-width: 0;
+}
+.sky .sky-portraits button {
+  padding: 0;
+  overflow: hidden;
+}
+.sky .sky-portraits img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+.sky button[aria-pressed="true"],
+.sky button:enabled:hover {
+  border-color: #ffd182;
+  color: #ffd486;
+  filter: brightness(1.22);
+}
+.sky button[aria-pressed="true"] {
+  outline: 1px solid var(--metal);
+  outline-offset: 2px;
+  background: #23444a;
+}
+.sky button:disabled {
+  opacity: 0.58;
+}
+.sky-member img {
+  width: 2.1em;
+}
+.sky .sky-tips {
+  position: absolute;
+  right: 5%;
+  bottom: 7%;
+  width: min(32%, 425px);
+  padding: 1.5em;
+}
+.sky-tips h2 {
+  margin-bottom: 0.5em;
+}
+.sky-stats.gilt,
+.sky-count.gilt,
+.sky-map,
+.sky-bar {
+  position: absolute;
+  text-align: center;
+  --corner: 34px;
+}
+.sky .sky-stats,
+.sky-count.gilt {
+  top: 3%;
+  padding: 0.65em 1.25em;
+  pointer-events: none;
+}
+.sky .sky-stats {
+  left: 2.5%;
+  font-size: 0.91em;
+}
+.sky-stats img {
+  width: 3.5em;
+  border: 1px solid var(--metal);
+  border-radius: 20%;
+}
+.sky meter {
+  display: block;
+  width: 100%;
+  min-width: 10em;
+  accent-color: #54d5a2;
+}
+.sky-map {
+  top: 3%;
+  right: 2%;
+  width: clamp(110px, 12vw, 210px);
+}
+.sky-compass,
+.sky-eye,
+.sky-compass i {
+  border-radius: 50%;
+}
+.sky-compass {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  background: #042430dd;
+  border: 2px solid var(--metal);
+  box-shadow:
+    inset 0 0 0 3px #091420,
+    0 4px 14px #0d0d23aa;
+  margin-bottom: 0.6em;
+  overflow: hidden;
+}
+.sky-compass canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.sky-compass i,
+.sky-eye {
+  position: absolute;
+  transform: translate(-50%, -50%);
+}
+.sky-eye {
+  aspect-ratio: 1;
+  left: 50%;
+  top: 50%;
+  border: 2px solid #d792ff;
+  box-shadow: 0 0 0 140px #a22cc766;
+}
+.sky-compass i {
+  width: 9px;
+  height: 9px;
+  border: 1px solid #171322;
+}
+.sky-map button {
+  width: 100%;
+}
+.sky-count.gilt,
+.sky-bar {
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.sky-bar {
+  bottom: 3%;
+  padding: 0.65em 1.4em;
+  border-block: 1px solid var(--metal);
+  min-width: min(92%, 485px);
+}
+.sky-bar p {
+  font-size: 0.9em;
+}
+.sky-spells {
+  margin: 0.25em 0 0.55em;
+  gap: 1.5em;
+}
+.sky-spells i {
+  width: 2.7em;
+  aspect-ratio: 1;
+  background-image: url("/assets/raid/abilities.webp");
+  border: 1px solid var(--metal);
+  border-radius: 0.35em;
+}
+.sky .sky-end {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  margin: 0;
+}
+@media (max-width: 800px) {
+  .sky .sky-tips {
+    display: none;
+  }
+  .sky-panel {
+    margin: 90px auto 2em;
+    width: min(91vw, 430px);
+  }
+  .sky .sky-count {
+    top: 108px;
+    left: 3%;
+    transform: none;
+  }
+  .sky .sky-stats {
+    left: 3%;
+  }
+  .sky-stats img {
+    display: none;
+  }
+  .sky .sky-map {
+    width: 92px;
+    right: 3%;
+  }
+  .sky-bar {
+    font-size: 14px;
+  }
+  .sky-portraits {
+    gap: 4px;
+  }
+}

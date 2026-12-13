@@ -1,3 +1,4 @@
+import { IslandQueue } from "./IslandQueue.js";
 import { randomUUID } from "node:crypto";
 import { matchMaker, Room, ServerError, type Client } from "@colyseus/core";
 import { ArenaMatch } from "@obsidian/game-core";
@@ -36,6 +37,7 @@ interface Team {
 export class ArenaRoom extends Room {
   override maxClients = 256;
   override maxMessagesPerSecond = 60;
+  private islands = new IslandQueue();
   private pending = new Map<string, Seat>();
   private users = new Map<string, User>();
   private teams = new Map<string, Team>();
@@ -48,10 +50,14 @@ export class ArenaRoom extends Room {
     this.autoDispose = false;
     await this.setPrivate(true);
     this.seatReservationTimeout = 8;
+    this.onMessage("island", (client, body: unknown) => {
+      const u = this.users.get(client.sessionId);
+      if (u && !u.team) this.islands.handle(u, body);
+    });
     this.onMessage("team", (client, body: unknown) => {
       const u = this.users.get(client.sessionId),
         request = arenaCommand.safeParse(body);
-      if (!u || !request.success) return;
+      if (!u || this.islands.has(u.id) || !request.success) return;
       const message = this.command(u, request.data);
       if (message) client.send("notice", message);
     });
@@ -81,6 +87,7 @@ export class ArenaRoom extends Room {
       u.team.match.cast(u.id, request.data);
     });
     const advance = fixedClock(50, () => {
+      this.islands.step();
       for (const match of this.battles) {
         match.step(50);
         for (const u of this.users.values())
@@ -135,8 +142,12 @@ export class ArenaRoom extends Room {
   override onLeave(client: Client) {
     const u = this.users.get(client.sessionId);
     if (!u) return;
+    this.islands.leave(u.id);
     this.users.delete(client.sessionId);
     this.leave(u);
+  }
+  override onDispose() {
+    this.islands.dispose();
   }
   private publish(team: Team) {
     const { code, size, queue, challenge, members } = team;

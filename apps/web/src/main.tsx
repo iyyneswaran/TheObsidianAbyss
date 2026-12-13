@@ -1,3 +1,5 @@
+import { Royale } from "./pages/Royale";
+import "./styles/royale.css";
 import { Companions } from "./pages/Companions";
 import { AccountProvider, RequireAccount } from "./progression/Auth";
 import { StrictMode, useRef, useState, useEffect } from "react";
@@ -74,6 +76,7 @@ function SettingsNavigation() {
     [
       "/",
       "/arena",
+      "/royale",
       "/kingdom",
       "/companions",
       "/settings",
@@ -156,6 +159,7 @@ createRoot(document.getElementById("root")!).render(
               <Route path="/dungeon/play" element={<PlayDungeon />} />
               <Route path="/characters" element={<CharacterSelection />} />
               <Route path="/party" element={<Party />} />
+              <Route path="/royale" element={<Royale />} />
               <Route path="/arena" element={<Arena />} />
               <Route path="/companions" element={<Companions />} />
               <Route path="/kingdom" element={<Kingdom />} />

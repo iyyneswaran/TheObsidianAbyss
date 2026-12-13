@@ -76,6 +76,9 @@ export function Landing() {
         >
           Multiplayer
         </Link>
+        <Link to="/royale" className="plaque">
+          Wizard Battle Royale
+        </Link>
         <Link to="/arena" className="plaque">
           Battle Arena
         </Link>

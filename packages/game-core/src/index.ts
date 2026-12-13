@@ -8,3 +8,4 @@ export * from "./combat/index.js";
 export * from "./arena.js";
 export * from "./kingdom.js";
 export * from "./companions.js";
+export * from "./island.js";

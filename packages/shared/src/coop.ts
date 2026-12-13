@@ -263,3 +263,31 @@ export interface PartySeat {
   playerId: string;
   code: string;
 }
+
+export const islandCommand = z.discriminatedUnion("action", [
+  z.strictObject({
+    action: z.literal("create"),
+    size: z.union([z.literal(1), z.literal(2), z.literal(4)]),
+    wizard: wizardClassSchema,
+  }),
+  z.strictObject({
+    action: z.literal("join"),
+    code: teamCodeSchema,
+    wizard: wizardClassSchema,
+  }),
+  z.strictObject({
+    action: z.enum(["search", "cancel", "practice", "leave", "return"]),
+  }),
+  z.strictObject({
+    action: z.literal("input"),
+    seq: z.int().positive().max(2147483647),
+    x: z.number().min(-1).max(1),
+    z: z.number().min(-1).max(1),
+    ax: z.number().min(-1).max(1),
+    az: z.number().min(-1).max(1),
+    cast: z.enum(["bolt", "special", "none"]),
+    take: z.boolean(),
+    jump: z.boolean(),
+  }),
+]);
+export type IslandCommand = z.infer<typeof islandCommand>;
