@@ -1,4 +1,9 @@
-import type { Bag, Good } from "@obsidian/game-core";
+import {
+  bonus,
+  type Companion,
+  type Bag,
+  type Good,
+} from "@obsidian/game-core";
 import {
   transaction,
   type createDatabase,
@@ -45,6 +50,7 @@ export function visitKingdom(
   id: string,
   action?: VillageAction,
   now = Date.now(),
+  pet: Companion | null = null,
 ) {
   return transaction(db, async (tx) => {
     const items = await bag(tx, id);
@@ -57,6 +63,7 @@ export function visitKingdom(
           "This chest refills at midnight UTC.",
         );
       items[action] = day;
+      items.marks += bonus(pet, "dragon");
     }
     for (const [key, n] of Object.entries(prices[action])) {
       const item = key as Good | "marks";
@@ -64,8 +71,11 @@ export function visitKingdom(
         throw new ProgressionError("MISSING", "Not enough materials or marks.");
       items[item] += n;
     }
+    if (action === "catch" || action === "doubleCatch")
+      items.fish += bonus(pet, "spirit");
     if (action === "drink")
-      items.swiftUntil = Math.max(items.swiftUntil, now) + 60000;
+      items.swiftUntil =
+        Math.max(items.swiftUntil, now) + 60000 + 1000 * bonus(pet, "phoenix");
     await write(tx, id, items);
     return items;
   });

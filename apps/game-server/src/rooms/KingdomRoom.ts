@@ -1,6 +1,8 @@
 import { randomUUID, randomInt } from "node:crypto";
 import { matchMaker, Room, ServerError, type Client } from "@colyseus/core";
 import {
+  bonus,
+  type Companion,
   distanceBetween,
   inReach,
   locations,
@@ -34,7 +36,7 @@ import { fixedClock } from "../party/fixedClock.js";
 
 type Seat = {
   guestId: string;
-  profile: { id: string; displayName: string };
+  profile: { id: string; displayName: string; companion?: string };
   wizard: CombatClass;
   playerId: string;
 };
@@ -42,6 +44,7 @@ type User = {
   client: Client;
   profile: string;
   body: Villager;
+  pet: Companion | null;
   items: Bag;
   input: WorldPoint;
   last: number;
@@ -168,6 +171,7 @@ export class KingdomRoom extends Room {
       ...spawnVillage,
       id: seat.playerId,
       name: seat.profile.displayName,
+      companion: seat.profile.companion ?? "",
       wizard: seat.wizard,
       zone: "village",
       facing: "down",
@@ -179,6 +183,7 @@ export class KingdomRoom extends Room {
     body.y += [0, -30, -30, 42, 42][this.users.size % 5] ?? 0;
     this.users.set(client.sessionId, {
       body,
+      pet: seat.profile.companion ? JSON.parse(seat.profile.companion) : null,
       client,
       items,
       profile: seat.profile.id,
@@ -215,7 +220,8 @@ export class KingdomRoom extends Room {
         : time - u.last < 300
           ? u.input
           : idle();
-      const speed = u.items.swiftUntil > time ? 13 : 9;
+      const speed =
+        (u.items.swiftUntil > time ? 13 : 9) + bonus(u.pet, "wolf") / 20;
       walk(p, d, target ? Math.min(speed, Math.hypot(d.x, d.y)) : speed);
       if (target) {
         if (distanceBetween(p, target) < 0.1) u.path.shift();
@@ -378,16 +384,19 @@ export class KingdomRoom extends Room {
         return tell("Move closer to the merchant.");
     }
     u.busy = true;
-    const updated = await visitKingdom(this.db, u.profile, action, now);
+    const updated = await visitKingdom(this.db, u.profile, action, now, u.pet);
+    const marks = updated.marks - u.items.marks,
+      fish = updated.fish - u.items.fish;
     this.update(u, updated);
     tell(
       (
         {
-          catch: "Caught a moonfin!",
-          doubleCatch: "Rain catch · Two moonfin!",
-          grotto: "Two crystals and five marks found!",
-          vault: "One crystal and eight marks found!",
-          drink: "Swift feet for another minute.",
+          catch: "Caught " + fish + " moonfin!",
+          doubleCatch: "Rain catch · " + fish + " moonfin!",
+          grotto: "Two crystals and " + marks + " marks found!",
+          vault: "One crystal and " + marks + " marks found!",
+          drink:
+            "Swift feet for " + (60 + bonus(u.pet, "phoenix")) + " seconds.",
           brew: "Swift tonic brewed.",
           forge: "Star pendant forged. Its light follows you.",
         } as Partial<Record<VillageAction, string>>

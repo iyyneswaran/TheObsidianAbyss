@@ -1,3 +1,4 @@
+import { Companions } from "./pages/Companions";
 import { AccountProvider, RequireAccount } from "./progression/Auth";
 import { StrictMode, useRef, useState, useEffect } from "react";
 import { createRoot } from "react-dom/client";
@@ -35,6 +36,7 @@ import "./styles/court.css";
 import "./styles/court-panels.css";
 import "./styles/arena.css";
 import "./styles/kingdom.css";
+import "./styles/companions.css";
 
 function GameScreenTheme() {
   const { pathname } = useLocation();
@@ -69,9 +71,15 @@ function SettingsNavigation() {
     return () => window.removeEventListener("keydown", escape);
   }, [immersive]);
   if (
-    ["/", "/arena", "/kingdom", "/settings", "/vault", "/characters"].includes(
-      pathname,
-    )
+    [
+      "/",
+      "/arena",
+      "/kingdom",
+      "/companions",
+      "/settings",
+      "/vault",
+      "/characters",
+    ].includes(pathname)
   )
     return null;
   return (
@@ -149,6 +157,7 @@ createRoot(document.getElementById("root")!).render(
               <Route path="/characters" element={<CharacterSelection />} />
               <Route path="/party" element={<Party />} />
               <Route path="/arena" element={<Arena />} />
+              <Route path="/companions" element={<Companions />} />
               <Route path="/kingdom" element={<Kingdom />} />
               <Route path="/dungeon/online" element={<OnlineDungeon />} />
               <Route path="/profile" element={<Profile />} />

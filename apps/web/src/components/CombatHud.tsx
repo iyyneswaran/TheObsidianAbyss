@@ -1,3 +1,5 @@
+import { useEffect, useState } from "react";
+import { api } from "../progression/api";
 import { usePageData } from "../progression/common";
 import {
   abilitySlots,
@@ -158,7 +160,13 @@ export function CombatHud({
 
 function Spoils({ id }: { id: string }) {
   const { data, error } = usePageData<{
-    runs: { runId: string; coins: number; gems: number; xp: number }[];
+    runs: {
+      egg: boolean;
+      runId: string;
+      coins: number;
+      gems: number;
+      xp: number;
+    }[];
   }>("/wallet");
   const earned = data?.runs.find((run) => run.runId === id);
   if (!earned)
@@ -169,46 +177,82 @@ function Spoils({ id }: { id: string }) {
       </p>
     );
   return (
-    <div className="court-rewards">
-      {(
-        [
-          ["coins", "coin", "Coins", "Unlock new skills"],
-          ["xp", "prism", "Experience", "Advance your level"],
-          ["gems", "gem", "Gems", "Unlock ultimate spells"],
-        ] as const
-      ).map(([key, icon, title, detail]) => (
-        <article key={key} className="gilt">
-          <div className="rune">
-            <span>
-              <img
-                src={
-                  icon === "prism"
-                    ? "/assets/court/prism.svg"
-                    : "/assets/raid/" + icon + ".webp"
-                }
-                alt=""
-              />
-            </span>
-          </div>
-          <h4>
-            {title} × {earned[key]}
-          </h4>
-          <p>{detail}</p>
-        </article>
-      ))}
-    </div>
+    <>
+      {earned.egg && (
+        <p role="status">
+          Rare egg found! Hatch it in the Companion Sanctuary.
+        </p>
+      )}
+      <div className="court-rewards">
+        {(
+          [
+            ["coins", "coin", "Coins", "Unlock new skills"],
+            ["xp", "prism", "Experience", "Advance your level"],
+            ["gems", "gem", "Gems", "Unlock ultimate spells"],
+          ] as const
+        ).map(([key, icon, title, detail]) => (
+          <article key={key} className="gilt">
+            <div className="rune">
+              <span>
+                <img
+                  src={
+                    icon === "prism"
+                      ? "/assets/court/prism.svg"
+                      : "/assets/raid/" + icon + ".webp"
+                  }
+                  alt=""
+                />
+              </span>
+            </div>
+            <h4>
+              {title} × {earned[key]}
+            </h4>
+            <p>{detail}</p>
+          </article>
+        ))}
+      </div>
+    </>
   );
 }
 
+// A room can close before its last state patch reaches the client. Only an
+// account history entry matching this run may confirm a pending settlement.
+function useSettlement(runId: string, live: string) {
+  const [confirmed, setConfirmed] = useState("");
+  useEffect(() => {
+    if (live !== "PENDING" || confirmed === runId) return;
+    let active = true;
+    let attempts = 0;
+    let timer = window.setTimeout(check, 3000);
+    async function check() {
+      try {
+        const history = await api<{ runs: { runId: string }[] }>("/wallet");
+        if (active && history.runs.some((r) => r.runId === runId)) {
+          setConfirmed(runId);
+          return;
+        }
+      } catch {
+        // The normal server update still has authority during a network interruption.
+      }
+      if (active && ++attempts < 12) timer = window.setTimeout(check, 4000);
+    }
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+    };
+  }, [confirmed, live, runId]);
+  return confirmed === runId ? "SETTLED" : live;
+}
 export function RunSummary({
   result,
-  settlement,
+  settlement: live,
   onReturn,
 }: {
   result: RunResult;
   settlement: string;
   onReturn(): void;
 }) {
+  const settlement = useSettlement(result.id, live);
   const win = result.outcome === "VICTORY";
   const allSurvived = result.participants.every((p) => p.status === "Survived");
   const duration = Math.floor(result.durationMs / 1000);

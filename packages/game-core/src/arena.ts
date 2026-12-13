@@ -24,7 +24,12 @@ export const arenaBounds = {
   bottom: 451,
 };
 export type Side = 0 | 1;
-type Roster = { id: string; name: string; wizard: CombatClass };
+type Roster = {
+  companion?: string;
+  id: string;
+  name: string;
+  wizard: CombatClass;
+};
 export interface Duelist extends Roster, PlayerTransform {
   side: Side;
   hp: number;
@@ -93,6 +98,7 @@ function spawn(
     id,
     name,
     wizard,
+    companion: player.companion ?? "",
     side,
     x: side ? 770 + (index % 2) * 72 : 190 - (index % 2) * 72,
     y: 298 + (index - (size - 1) / 2) * 82,

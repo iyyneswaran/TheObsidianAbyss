@@ -20,6 +20,12 @@ for (const size of [2, 4] as const) {
       const errors: string[] = [];
       try {
         const pages = [page];
+        if (size === 2) {
+          await page.goto("/companions");
+          await button(page, "wolf").click();
+          await button(page, "Hatch free").click();
+          await expect(button(page, "Let rest")).toBeEnabled();
+        }
         await page.goto("/");
         await page.getByRole("link", { name: "Battle Arena" }).click();
         await expect(button(page, "Create Duo")).toBeEnabled({
@@ -91,6 +97,14 @@ for (const size of [2, 4] as const) {
         ).toBeVisible({ timeout: 35000 });
         await expect(button(page, "Zap")).toBeEnabled({ timeout: 12000 });
         await expect(other.getByTestId("arena-status")).toContainText("125 HP");
+        if (size === 2) {
+          await expect(other.locator(".arena-stage canvas")).toHaveAttribute(
+            "data-companion",
+            "wolf",
+            { timeout: 25000 },
+          );
+          await page.screenshot({ path: "artifacts/companions/arena.png" });
+        }
         await page.screenshot({ path: "artifacts/arena/" + mode + ".png" });
         await page.keyboard.down("d");
         await page.keyboard.down("Space");

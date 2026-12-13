@@ -1,6 +1,8 @@
 import { writeFile } from "node:fs/promises";
 import { expect, test, type Page } from "../fixtures/authenticated.js";
 import { randomUUID } from "node:crypto";
+import { createDatabase } from "../../packages/progression/src/index.js";
+import { isolatedTestDatabase } from "../fixtures/progression.js";
 import {
   verifyAccount,
   verifyReward,
@@ -497,11 +499,35 @@ test("four accounts earn two boss victories, purchase and equip both alternates 
   if (process.env.M5_SMOKE_USER) accounts[0] = process.env.M5_SMOKE_USER;
   const password = process.env.M5_SMOKE_PASSWORD ?? randomUUID();
   for (const round of [1, 2]) {
-    const team = await getTeam(browser, baseURL!, partyClasses, (page, i) =>
-      verifyAccount(page, accounts[i]!, password, round === 1, i === 0),
+    const team = await getTeam(
+      browser,
+      baseURL!,
+      partyClasses,
+      async (page, i) => {
+        await verifyAccount(page, accounts[i]!, password, round === 1, i === 0);
+        // Seed only the prior miss counter in the isolated schema. The actual
+        // boss victory must settle the egg and expose it to the correct player.
+        if (round === 1 && i === 0) {
+          const db = createDatabase(isolatedTestDatabase()!);
+          try {
+            await db.playerAccount.update({
+              where: { username: accounts[0]!.toLowerCase() },
+              data: { profile: { update: { dryWins: 4 } } },
+            });
+          } finally {
+            await db.$disconnect();
+          }
+        }
+      },
     );
     try {
       await fightForRewards(team);
+      if (round === 1) {
+        await expect(team.leader.getByText(/Rare egg found!/)).toBeVisible({
+          timeout: 30000,
+        });
+        await team.leader.screenshot({ path: "artifacts/companions/egg.png" });
+      }
       for (const [index, page] of team.pages.entries()) {
         await verifyReward(page, round, index === 0);
       }

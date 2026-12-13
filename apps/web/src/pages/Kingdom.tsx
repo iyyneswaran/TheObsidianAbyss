@@ -418,6 +418,7 @@ export function Kingdom() {
                 <>
                   <h2>Travel satchel</h2>
                   <p>{bag.marks} village marks</p>
+                  <Link to="/companions">Companion Sanctuary</Link>
                   {items.map((k) => (
                     <div key={k} className="king-row">
                       <Icon item={k} />

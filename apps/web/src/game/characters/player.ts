@@ -1,3 +1,6 @@
+import { familiar } from "./familiar";
+import { familiarImage } from "./familiarAtlas";
+import type { Companion } from "@obsidian/game-core";
 import type Phaser from "phaser";
 import {
   hasWizardFrames,
@@ -19,6 +22,7 @@ import {
 } from "@obsidian/game-core";
 
 export function preloadWizard(scene: Phaser.Scene, wizard: WizardClass) {
+  scene.load.image("familiars", familiarImage);
   scene.load.spritesheet(
     wizard.spriteKey,
     import.meta.env.BASE_URL + wizard.spritePath,
@@ -30,7 +34,7 @@ export function createWizardActor(
   scene: Phaser.Scene,
   wizard: WizardClass,
   depthAt: (y: number) => number,
-  initial: PlayerTransform,
+  initial: PlayerTransform & { companion?: string },
   scale = wizardGameplayScale,
 ) {
   const texture = scene.textures.get(wizard.spriteKey);
@@ -43,6 +47,14 @@ export function createWizardActor(
     );
   }
 
+  const pet = initial.companion
+    ? familiar(
+        scene,
+        JSON.parse(initial.companion) as Companion,
+        initial,
+        depthAt,
+      )
+    : undefined;
   const registered: string[] = [];
   for (const [row, direction] of wizardDirections.entries()) {
     for (const motion of ["idle", "walk", "cast", "hit", "death"] as const) {
@@ -101,17 +113,20 @@ export function createWizardActor(
     if (depth !== sprite.depth) sprite.setDepth(depth);
     sprite.setAlpha(protectedSeat ? 0.58 : 1);
     shadow.setPosition(x, y + 1);
+    pet?.render(transform);
   }
 
   render(initial);
 
   return {
     setVisible(visible: boolean) {
+      pet?.show(visible);
       sprite.setVisible(visible);
       shadow.setVisible(visible);
     },
     render,
     destroy() {
+      pet?.destroy();
       sprite.destroy();
       shadow.destroy();
     },
@@ -129,9 +144,13 @@ export function createPlayer(
   map: DungeonMap,
   wizard: WizardClass,
   depthAt: (y: number) => number,
+  companion = "",
 ) {
   let transform = resolvePlayerSpawn(map);
-  const actor = createWizardActor(scene, wizard, depthAt, transform);
+  const actor = createWizardActor(scene, wizard, depthAt, {
+    ...transform,
+    companion,
+  });
   scene.game.canvas.dataset.wizard = wizard.id;
   scene.game.canvas.dataset.spritePath = wizard.spritePath;
   return {

@@ -79,6 +79,7 @@ const history = wallet.extend({
   runs: z.array(
     z.object({
       runId: z.uuid(),
+      egg: z.boolean(),
       wizard: wizardClassSchema,
       status: z.string(),
       coins: count,
@@ -100,6 +101,21 @@ export const progressionContracts: Record<string, z.ZodType> = {
   "/auth/register": session,
   "/auth/login": session,
   "/profile": profile,
+  "/companions": z.object({
+    eggs: count,
+    dryWins: count,
+    marks: count,
+    shard: count,
+    pets: z.array(
+      z.object({
+        kind: z.enum(["dragon", "phoenix", "wolf", "spirit"]),
+        color: z.enum(["gold", "mint", "rose", "lilac"]),
+        name: z.string(),
+        active: z.boolean(),
+        evolved: z.boolean(),
+      }),
+    ),
+  }),
   "/wallet": history,
   "/store": store,
   "/store/purchase": store,

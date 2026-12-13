@@ -1,5 +1,5 @@
 import { createEndpoint, createRouter, matchMaker } from "@colyseus/core";
-import { resolveProfile } from "@obsidian/progression";
+import { activeCompanion, resolveProfile } from "@obsidian/progression";
 import {
   ARENA_ROOM,
   KINGDOM_ROOM,
@@ -151,6 +151,12 @@ export function partyRouter(
               409,
               "This account is visiting Arcane Kingdom.",
             );
+          const pet = await activeCompanion(progression.db, profile.id);
+          const visitor = {
+            id: profile.id,
+            displayName: profile.displayName,
+            companion: pet ? JSON.stringify(pet) : "",
+          };
           if (data.action === "arena") {
             arena ??= matchMaker
               .createRoom(ARENA_ROOM, {})
@@ -162,14 +168,7 @@ export function partyRouter(
                 arena = undefined;
                 throw error;
               });
-            return json(
-              await (
-                await arena
-              ).reserve(guestId, {
-                id: profile.id,
-                displayName: profile.displayName,
-              }),
-            );
+            return json(await (await arena).reserve(guestId, visitor));
           }
           if (arena && (await arena).hasProfile(profile.id))
             throw new PartyError(
@@ -188,13 +187,7 @@ export function partyRouter(
                 throw error;
               });
             const room = await kingdom;
-            return json(
-              await room.reserve(
-                guestId,
-                { id: profile.id, displayName: profile.displayName },
-                data.wizard,
-              ),
-            );
+            return json(await room.reserve(guestId, visitor, data.wizard));
           }
           if (data.action === "create") {
             if (directory.rooms.size + directory.creating >= maxRooms)
@@ -208,11 +201,7 @@ export function partyRouter(
                 listing.roomId,
               ) as CoopDungeonRoom;
               return json(
-                await room.reserveGuest(
-                  guestId,
-                  data.wizard,
-                  profile ?? undefined,
-                ),
+                await room.reserveGuest(guestId, data.wizard, visitor),
               );
             } finally {
               directory.creating--;
@@ -220,9 +209,7 @@ export function partyRouter(
           }
           const room = directory.rooms.get(data.code);
           if (!room) throw new PartyError(404, "Team not found.");
-          return json(
-            await room.reserveGuest(guestId, data.wizard, profile ?? undefined),
-          );
+          return json(await room.reserveGuest(guestId, data.wizard, visitor));
         } catch (error) {
           if (error instanceof PartyError)
             return json({ error: error.message }, error.status);

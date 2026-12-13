@@ -60,6 +60,9 @@ model PlayerProfile {
   account        PlayerAccount?      @relation(fields: [accountId], references: [id], onDelete: Restrict)
   wallet         Wallet?
   kingdom        KingdomBag?
+  companions     Companion[]
+  eggs           Int @default(0)
+  dryWins        Int @default(0)
   ledger         WalletTransaction[]
   ownership      OwnedAbility[]
   loadouts       EquippedLoadout[]
@@ -68,6 +71,17 @@ model PlayerProfile {
   claims         QuestClaim[]
   participants   RunParticipant[]
   events         ProcessedGameEvent[]
+}
+
+model Companion {
+  profileId String @db.Uuid
+  owner PlayerProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  kind String @db.VarChar(12)
+  name String @db.VarChar(16)
+  color String @default("gold") @db.VarChar(12)
+  evolved Boolean @default(false)
+  active Boolean @default(false)
+  @@id([profileId,kind])
 }
 
 model KingdomBag {
@@ -132,6 +146,7 @@ model RunResult {
 }
 
 model RunParticipant {
+  egg         Boolean           @default(false)
   runId       String            @db.Uuid
   slot        Int
   profileId   String?           @db.Uuid

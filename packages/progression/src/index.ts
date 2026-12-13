@@ -5,3 +5,4 @@ export * from "./outbox.js";
 export * from "./quests.js";
 export * from "./settlement.js";
 export * from "./kingdom.js";
+export * from "./companions.js";

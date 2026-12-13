@@ -1,3 +1,5 @@
+import { api } from "../progression/api";
+import type { Sanctuary } from "@obsidian/game-core";
 import { useCallback, useState } from "react";
 import { Link, Navigate, useLocation } from "react-router-dom";
 import type { WizardClass } from "@obsidian/game-assets";
@@ -30,10 +32,14 @@ export function Dungeon({ wizard }: { wizard?: WizardClass }) {
     async (isActive: () => boolean) => {
       const { createDungeonGame } =
         await import("../game/config/createDungeonGame");
+      const pet = wizard
+        ? (await api<Sanctuary>("/companions")).pets.find((p) => p.active)
+        : undefined;
       return (parent: HTMLElement) =>
         createDungeonGame(
           parent,
           {
+            companion: pet ? JSON.stringify(pet) : "",
             onProgress(value) {
               if (isActive()) setProgress(value);
             },

@@ -54,7 +54,7 @@ interface Seat {
   playerId: string;
   wizard: WizardClassId;
   slot: number;
-  profile?: { id: string; displayName: string };
+  profile?: { id: string; displayName: string; companion?: string };
 }
 
 interface Member extends Seat {
@@ -365,6 +365,7 @@ export class CoopDungeonRoom extends Room<{ state: CoopState }> {
       drops: [],
     });
     const player = new CoopPlayer();
+    player.companion = seat.profile?.companion ?? "";
     player.name =
       seat.profile?.displayName ??
       `Guest ${seat.playerId.slice(0, 4).toUpperCase()}`;

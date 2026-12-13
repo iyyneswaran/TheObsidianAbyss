@@ -128,6 +128,7 @@ export const arenaCommand = z.discriminatedUnion("action", [
 ]);
 export type ArenaCommand = z.infer<typeof arenaCommand>;
 export interface ArenaMember {
+  companion?: string;
   id: string;
   name: string;
   wizard: WizardClassId;
@@ -147,6 +148,7 @@ export type PlayerLife = "ALIVE" | "DEAD";
 export type Facing = "up" | "down" | "left" | "right";
 
 export class CoopPlayer extends Schema {
+  declare companion: string;
   declare name: string;
   declare wizard: WizardClassId;
   declare slot: number;
@@ -171,6 +173,7 @@ export class CoopPlayer extends Schema {
   constructor() {
     super();
     this.name = "";
+    this.companion = "";
     this.wizard = "fire";
     this.slot = 0;
     this.connection = "CONNECTED";
@@ -189,6 +192,7 @@ export class CoopPlayer extends Schema {
 }
 
 defineTypes(CoopPlayer, {
+  companion: "string",
   name: "string",
   wizard: "string",
   slot: "uint8",

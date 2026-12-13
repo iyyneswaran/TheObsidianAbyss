@@ -1,3 +1,4 @@
+import { CompanionLink } from "./Companions";
 import { Figure, Purse, Crest } from "../components/Court";
 import { usePageData } from "../progression/common";
 import { loadouts } from "@obsidian/game-core";
@@ -39,6 +40,7 @@ export function Landing() {
         </div>
       </Link>
       <Purse />
+      <CompanionLink />
       <Crest />
       <nav aria-label="Adventures" className="court-events">
         <h2 className="plaque">Adventures</h2>

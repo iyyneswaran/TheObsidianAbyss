@@ -103,6 +103,7 @@ export async function walletHistory(db: PrismaClient, profileId: string) {
       take: 12,
       select: {
         runId: true,
+        egg: true,
         wizard: true,
         status: true,
         coins: true,

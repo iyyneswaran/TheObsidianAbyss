@@ -27,6 +27,7 @@ export type Bag = Record<Good, number> & {
   vault: number;
 };
 export interface Villager extends PlayerTransform {
+  companion?: string;
   id: string;
   name: string;
   wizard: CombatClass;

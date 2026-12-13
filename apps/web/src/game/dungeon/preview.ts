@@ -31,6 +31,7 @@ export type DungeonPreview =
   | { mode: "inspect"; rooms: RoomPreview[]; focusRoom: (id: string) => void };
 
 export interface DungeonPreviewEvents {
+  companion?: string;
   onMap?: (image: string) => void;
   onProgress?: (value: number) => void;
   onReady: (preview: DungeonPreview) => void;

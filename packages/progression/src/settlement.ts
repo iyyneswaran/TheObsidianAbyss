@@ -1,3 +1,4 @@
+import { rollBossEgg } from "./companions.js";
 import type {
   CombatClass,
   ProgressMetric,
@@ -132,8 +133,17 @@ export async function settleRun(db: PrismaClient, settlement: Settlement) {
         : 0;
       const gems = eligible && won ? rewards.victoryGems : 0;
       const xp = eligible ? (won ? rewards.victoryXp : rewards.defeatXp) : 0;
+      const egg =
+        eligible &&
+        profileId &&
+        won &&
+        result.bossDefeated &&
+        !participant.protectedAtEnd
+          ? await rollBossEgg(tx, profileId)
+          : false;
       await tx.runParticipant.create({
         data: {
+          egg,
           runId: result.id,
           slot: participant.slot,
           profileId: profileId ?? null,
@@ -150,6 +160,7 @@ export async function settleRun(db: PrismaClient, settlement: Settlement) {
         },
       });
       if (!eligible || !profileId) continue;
+
       await changeBalance(
         tx,
         profileId,

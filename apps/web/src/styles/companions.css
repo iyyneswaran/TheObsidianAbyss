@@ -1,0 +1,230 @@
+.pet-art {
+  display: block;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 4px 6px #0009);
+}
+.court-home .court-pet {
+  position: absolute;
+  bottom: 12%;
+  right: 5%;
+  background: #031a20eb;
+  display: flex;
+  gap: 1em;
+  align-items: center;
+  padding: 0.6em 1em;
+  --corner: 40px;
+  font: 400 clamp(18px, 1.6vw, 32px)/1.25 var(--script);
+}
+.court-pet .pet-art {
+  width: 3.25em;
+}
+.court-pet small,
+.pet-grid small {
+  display: block;
+  color: #e5c47e;
+  font: 600 0.83em/1.2 var(--book);
+}
+.sanctuary {
+  min-height: 100dvh;
+  background: #51717a url("/assets/court/wood.png") center/cover no-repeat;
+  background-blend-mode: multiply;
+  color: var(--ivory);
+  padding: 4vh 5vw;
+  font: 600 clamp(16px, 1.38vw, 28px)/1.23 var(--book);
+  text-shadow: 0 2px 4px #02070d;
+}
+.sanctuary header,
+.pet-layout {
+  display: grid;
+  grid-template-columns: 28fr 36fr 30fr;
+  gap: 3vw;
+  align-items: center;
+  text-align: center;
+}
+.sanctuary header {
+  min-height: 10vh;
+  margin-bottom: 3vh;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 2vh;
+}
+.sanctuary h1,
+.sanctuary h2 {
+  font: 400 1.5em/1.18 var(--script);
+  color: #ffe5ab;
+}
+.sanctuary header .plaque {
+  width: 60%;
+}
+.sanctuary header span {
+  color: #ffd391;
+}
+.pet-layout {
+  min-height: 73vh;
+}
+.pet-layout section,
+.pet-style {
+  display: grid;
+  gap: 0.78em;
+  align-content: center;
+}
+.pet-layout .gilt {
+  padding: 1.3em;
+  background: #02181de8;
+  box-shadow: 0 5px 40px #0009;
+}
+.pet-layout .plaque {
+  width: 100%;
+  font-size: 1.07em;
+}
+.sanctuary button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.pet-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6em;
+}
+.pet-grid button {
+  min-width: 0;
+  background: #020d17a1;
+  border: 1px solid var(--line);
+  padding: 0.5em 0.12em;
+  border-radius: 0.55em;
+}
+.pet-grid button[aria-pressed="true"],
+.pet-grid button:hover {
+  border-color: #ffde8d;
+  box-shadow: inset 0 0 22px #26706bb0;
+}
+.pet-grid strong {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pet-grid .pet-art {
+  width: min(84%, 11vh);
+  margin: 0 auto 0.35em;
+}
+.pet-hero h2 {
+  font-size: 2em;
+  overflow-wrap: anywhere;
+}
+.pet-hero .pet-art {
+  margin: 1em auto;
+  width: min(87%, 33vh);
+  filter: drop-shadow(0 0 25px #7cd9e45c) drop-shadow(0 9px 5px #0009);
+}
+.pet-style {
+  padding: 0.7em 0;
+  border-block: 1px solid var(--line);
+}
+.pet-style input {
+  display: block;
+  background: #06151b;
+  border: 1px solid var(--line);
+  margin: 0.3em auto 0;
+  padding: 0.3em;
+  width: 90%;
+  text-align: center;
+  border-radius: 0.3em;
+}
+.pet-style .rune {
+  display: inline-grid;
+  width: 1em;
+  margin: 0.45em 0.8em 0.15em;
+  box-shadow: none;
+}
+.pet-style .rune[aria-pressed="true"] {
+  outline: 2px solid ivory;
+  outline-offset: 3px;
+}
+.pet-care a,
+.pet-preview {
+  color: #ffe3a3;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.pet-note {
+  color: #ffebaa;
+  text-align: center;
+  margin-top: 1em;
+}
+@media (max-width: 900px) {
+  .pet-layout {
+    grid-template-columns: 1fr 1fr;
+  }
+  .pet-care {
+    grid-column: 1/-1;
+  }
+  .sanctuary header {
+    grid-template-columns: 1fr 2fr 1fr;
+  }
+  .sanctuary header .plaque {
+    width: 100%;
+  }
+}
+@media (max-width: 760px) {
+  .court-home .court-pet {
+    bottom: auto;
+    top: 8%;
+    right: 4%;
+    padding: 0.3em 0.6em;
+    --corner: 24px;
+    font-size: 15px;
+  }
+  .court-pet .pet-art {
+    width: 2em;
+  }
+  .court-pet small {
+    display: none;
+  }
+}
+@media (max-width: 560px) {
+  .sanctuary {
+    padding: 1em 5vw;
+  }
+  .sanctuary h1 {
+    font-size: 1.15em;
+  }
+  .sanctuary header {
+    margin-bottom: 1em;
+  }
+  .pet-layout {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5em;
+  }
+  .pet-layout section {
+    width: 100%;
+  }
+  .pet-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    font-size: 0.9em;
+  }
+  .pet-layout .gilt {
+    padding: 1em;
+  }
+  .pet-hero .pet-art {
+    width: 40%;
+    margin: 0 auto;
+  }
+  .pet-hero {
+    gap: 0.5em !important;
+  }
+  .court-home .court-pet {
+    top: auto;
+    bottom: 3.5%;
+    left: 4%;
+    right: auto;
+  }
+  .court-home .court-links {
+    justify-content: flex-end;
+    right: 4%;
+    gap: 0.65em;
+    font-size: 12px;
+    width: auto;
+  }
+}

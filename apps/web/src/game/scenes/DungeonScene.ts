@@ -133,7 +133,13 @@ export class DungeonScene extends Phaser.Scene {
     );
     const player =
       this.wizard && depthAt
-        ? createPlayer(this, data, this.wizard, depthAt)
+        ? createPlayer(
+            this,
+            data,
+            this.wizard,
+            depthAt,
+            this.eventsOut.companion,
+          )
         : undefined;
     const online =
       this.online && depthAt

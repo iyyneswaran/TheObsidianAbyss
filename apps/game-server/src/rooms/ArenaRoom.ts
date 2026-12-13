@@ -12,7 +12,10 @@ import {
 import { PartyError, generateTeamCode } from "../party/directory.js";
 import { fixedClock } from "../party/fixedClock.js";
 
-type Seat = { guestId: string; profile: { id: string; displayName: string } };
+type Seat = {
+  guestId: string;
+  profile: { id: string; displayName: string; companion?: string };
+};
 interface User extends Seat {
   id: string;
   client: Client;
@@ -199,6 +202,7 @@ export class ArenaRoom extends Room {
         return "That wizard is taken. Choose another class.";
       team.members.push({
         name: u.profile.displayName,
+        companion: u.profile.companion ?? "",
         id: u.id,
         wizard: cmd.wizard,
       });

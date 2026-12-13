@@ -1,5 +1,7 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import {
+  sanctuary,
+  petCommand,
   accountCookie,
   claimQuest,
   createDatabase,
@@ -205,6 +207,12 @@ export function registerProgression(
   });
   route("GET", "/profile", async (request) =>
     profileSummary(db, await profileId(request)),
+  );
+  route("GET", "/companions", async (request) =>
+    sanctuary(db, await profileId(request)),
+  );
+  route("POST", "/companions", async (request) =>
+    sanctuary(db, await profileId(request), parse(petCommand, request.body)),
   );
   route("GET", "/wallet", async (request) =>
     walletHistory(db, await profileId(request)),
