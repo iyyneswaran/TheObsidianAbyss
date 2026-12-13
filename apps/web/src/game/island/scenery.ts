@@ -67,7 +67,7 @@ function turf() {
   tex.needsUpdate = true;
   return tex;
 }
-export function buildIsland(scene: T.Scene) {
+export function buildIsland(scene: T.Scene, raid = false) {
   const rng = randomStream(123),
     mesh = groundMesh();
   const geometry = new T.BufferGeometry();
@@ -147,6 +147,7 @@ export function buildIsland(scene: T.Scene) {
     gold = 0xeaa65e,
     wood = 0x692f32;
   for (const l of scenery) {
+    if (raid && Math.hypot(l.x, l.z) < 19) continue;
     const { x, z, size: s, kind } = l,
       y = height(x, z);
     if (kind === "tree") {
@@ -448,7 +449,7 @@ export function buildIsland(scene: T.Scene) {
     const x = (rng() - 0.5) * 164,
       z = (rng() - 0.5) * 164,
       y = height(x, z);
-    if (y < 0.52 || onRoad(x, z)) continue;
+    if ((raid && Math.hypot(x, z) < 17) || y < 0.52 || onRoad(x, z)) continue;
     const s = 0.16 + rng() * 0.32;
     for (let j = -1; j <= 1; j++)
       add(

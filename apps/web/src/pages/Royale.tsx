@@ -1,3 +1,5 @@
+import { islandSounds } from "../audio/island";
+import { audio } from "../audio/sound";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { wizards, type WizardClassId } from "@obsidian/game-assets";
@@ -8,11 +10,12 @@ import {
   drops,
   islandInput,
   nearDrop,
+  type BossLobby,
   type Fleet,
   type SkyFrame,
   type Wanderer,
 } from "@obsidian/game-core";
-import type { IslandCommand } from "@obsidian/shared/coop";
+import type { BossCommand, IslandCommand } from "@obsidian/shared/coop";
 import type { renderIsland } from "../game/island/render";
 import { connectArena } from "../multiplayer/party";
 import { readWizardSelection } from "../game/characters/selection";
@@ -87,7 +90,14 @@ function Compass({ p, world }: { p: Wanderer; world: SkyFrame }) {
     </div>
   );
 }
-export function Royale() {
+
+function clock(ms: number) {
+  const seconds = Math.ceil(ms / 1000);
+  return Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
+}
+export function Royale({ raid = false }: { raid?: boolean }) {
+  const [event, setEvent] = useState<BossLobby | null>(null);
+  const channel = raid ? "raid" : "island";
   const node = useRef<HTMLDivElement>(null),
     view = useRef<ReturnType<typeof renderIsland> | null>(null);
   const live = useRef<SkyFrame | null>(null),
@@ -124,6 +134,7 @@ export function Royale() {
               () => identity.current,
               () => setReady(true),
               lost,
+              raid,
             );
         })
         .catch(lost);
@@ -134,16 +145,39 @@ export function Royale() {
             return;
           }
           connection = r;
+          if (raid) {
+            r.onMessage("bossLobby", (data: BossLobby) => {
+              if (!active) return;
+              identity.current = data.me;
+              setEvent(data);
+              if (live.current) {
+                audio.leave();
+                live.current = null;
+                update(null);
+                ask(false);
+                say("");
+              }
+            });
+            r.send("raid", { action: "watch" });
+          }
           r.onMessage("notice", (s: string) => say(s));
           r.onMessage("fleet", (f: Fleet | null) => {
             identity.current = f?.me ?? "";
             party(f);
             say("");
             ask(false);
+            if (live.current) audio.leave();
             live.current = null;
             update(null);
           });
           r.onMessage("island", (f: SkyFrame) => {
+            if (!active) return;
+            islandSounds(
+              live.current,
+              f,
+              identity.current,
+              audio.cue.bind(audio),
+            );
             live.current = f;
             update(f);
           });
@@ -159,16 +193,17 @@ export function Royale() {
     }, 0);
     return () => {
       active = false;
+      audio.leave();
       clearTimeout(timer);
       view.current?.destroy();
       view.current = null;
       void connection?.leave();
     };
-  }, []);
-  function send(c: IslandCommand) {
-    room?.send("island", c);
+  }, [raid]);
+  function send(c: IslandCommand | BossCommand) {
+    room?.send(channel, c);
   }
-  const p = frame?.players.find((q) => q.id === fleet?.me);
+  const p = frame?.players.find((q) => q.id === (event?.me ?? fleet?.me));
   const fighting = !!p && p.hp > 0 && frame?.winner === null && !confirm;
   useEffect(() => {
     if (!fighting || !room) return;
@@ -193,7 +228,7 @@ export function Royale() {
         held("KeyS", "ArrowDown") - held("KeyW", "ArrowUp"),
       );
       const aim = view.current.target(self);
-      room.send("island", {
+      room.send(channel, {
         action: "input",
         seq: ++seq.current,
         x,
@@ -245,7 +280,7 @@ export function Royale() {
       window.removeEventListener("pointerup", release);
       window.removeEventListener("blur", reset);
     };
-  }, [fighting, room]);
+  }, [fighting, room, channel]);
   const captain = fleet?.me === fleet?.members[0]?.id;
   const loot = p && frame ? nearDrop(p, frame.loot) : null;
   return (
@@ -265,9 +300,9 @@ export function Royale() {
           </Link>
           <section className="sky-panel gilt">
             <p className="sky-kicker">The Obsidian Abyss</p>
-            <h1>Wizard Battle Royale</h1>
-            <h2>Skyfall Isle</h2>
-            {!room || !ready ? (
+            <h1>{raid ? "World Boss" : "Wizard Battle Royale"}</h1>
+            <h2>{raid ? "Veyra, the Eclipse Wyrm" : "Skyfall Isle"}</h2>
+            {!room || !ready || (raid && !event) ? (
               <p role="status">Opening the island…</p>
             ) : !fleet ? (
               <>
@@ -277,6 +312,7 @@ export function Royale() {
                       key={w.id}
                       title={w.name}
                       aria-label={w.name}
+                      disabled={event?.queued}
                       aria-pressed={wizard === w.id}
                       onClick={() => choose(w.id)}
                     >
@@ -285,41 +321,89 @@ export function Royale() {
                   ))}
                 </div>
                 <p>{wizards[wizard].name}</p>
-                <div className="sky-modes">
-                  {([1, 2, 4] as const).map((n) => (
+                {event ? (
+                  <>
+                    <p>
+                      {event.crowned
+                        ? "Eclipsebreaker · Astral Crown"
+                        : "10–20 wizards · One life each"}
+                    </p>
+                    <p role="status">
+                      {event.launchIn !== null
+                        ? "Battle begins in " + clock(event.launchIn)
+                        : event.opensIn
+                          ? "Next event in " + clock(event.opensIn)
+                          : "Event open · " +
+                            clock(event.closesIn) +
+                            " left"}{" "}
+                      · {event.waiting} waiting
+                    </p>
+                    {event.queued ? (
+                      <button
+                        className="plaque"
+                        onClick={() => send({ action: "cancel" })}
+                      >
+                        Leave queue
+                      </button>
+                    ) : (
+                      <>
+                        <button
+                          className="plaque"
+                          onClick={() => send({ action: "queue", wizard })}
+                        >
+                          Join event queue
+                        </button>
+                        <button
+                          className="plaque"
+                          onClick={() => send({ action: "practice", wizard })}
+                        >
+                          Practice with allies
+                        </button>
+                      </>
+                    )}
+                    <p>Every 15 minutes · Practice gives no rewards</p>
+                  </>
+                ) : (
+                  <>
+                    <div className="sky-modes">
+                      {([1, 2, 4] as const).map((n) => (
+                        <button
+                          key={n}
+                          aria-pressed={n === size}
+                          onClick={() => mode(n)}
+                        >
+                          {modes[n]}
+                        </button>
+                      ))}
+                    </div>
                     <button
-                      key={n}
-                      aria-pressed={n === size}
-                      onClick={() => mode(n)}
+                      className="plaque"
+                      onClick={() => send({ action: "create", size, wizard })}
                     >
-                      {modes[n]}
+                      Create {modes[size]}
                     </button>
-                  ))}
-                </div>
-                <button
-                  className="plaque"
-                  onClick={() => send({ action: "create", size, wizard })}
-                >
-                  Create {modes[size]}
-                </button>
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    send({ action: "join", code: invite, wizard });
-                  }}
-                >
-                  <input
-                    aria-label="Invite code"
-                    placeholder="Invite code"
-                    maxLength={6}
-                    value={invite}
-                    onChange={(e) => code(e.target.value.trim().toUpperCase())}
-                  />
-                  <button disabled={!/^[A-HJ-NP-Z2-9]{6}$/.test(invite)}>
-                    Join party
-                  </button>
-                </form>
-                <p>16–32 wizards · Last team standing wins</p>
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        send({ action: "join", code: invite, wizard });
+                      }}
+                    >
+                      <input
+                        aria-label="Invite code"
+                        placeholder="Invite code"
+                        maxLength={6}
+                        value={invite}
+                        onChange={(e) =>
+                          code(e.target.value.trim().toUpperCase())
+                        }
+                      />
+                      <button disabled={!/^[A-HJ-NP-Z2-9]{6}$/.test(invite)}>
+                        Join party
+                      </button>
+                    </form>
+                    <p>16–32 wizards · Last team standing wins</p>
+                  </>
+                )}
               </>
             ) : (
               <>
@@ -385,11 +469,24 @@ export function Royale() {
             {notice && <p role="alert">{notice}</p>}
           </section>
           <aside className="sky-tips gilt">
-            <h2>The storm closes in</h2>
-            <p>
-              Gather spells and equipment along the paths. Search the inner ring
-              for hidden relics. Stay inside the violet storm wall.
-            </p>
+            {raid ? (
+              <>
+                <h2>Astral Crown</h2>
+                <p>
+                  Deal 1,000 damage in a live victory to earn the crown and
+                  Eclipsebreaker title. Dodge red circles, jump the golden blast
+                  and run inside the inner ring during Eclipse.
+                </p>
+              </>
+            ) : (
+              <>
+                <h2>The storm closes in</h2>
+                <p>
+                  Gather spells and equipment along the paths. Search the inner
+                  ring for hidden relics. Stay inside the violet storm wall.
+                </p>
+              </>
+            )}
           </aside>
         </>
       ) : (
@@ -402,7 +499,10 @@ export function Royale() {
               </b>
               <meter max="100" value={p.hp} />
               <p>
-                {p.kills} eliminations{p.boots ? " · Gale boots" : ""}
+                {frame.boss
+                  ? (frame.boss.damage[p.id] ?? 0) + " damage"
+                  : p.kills + " eliminations"}
+                {p.boots ? " · Gale boots" : ""}
                 {p.relic
                   ? " · " +
                     drops[p.relic] +
@@ -413,17 +513,46 @@ export function Royale() {
               </p>
             </div>
           </section>
-          <div className="sky-count gilt">
-            {frame.practice ? "Practice" : "Skyfall Isle"} ·{" "}
-            {frame.players.filter((q) => q.hp > 0).length} alive
-            <p>
-              {frame.time < 18000
-                ? "Storm in " + Math.ceil((18000 - frame.time) / 1000) + "s"
-                : "Storm radius · " + Math.ceil(frame.radius) + " m"}
-            </p>
-          </div>
+          {frame.boss ? (
+            <div className="sky-count gilt boss-count">
+              <b>
+                Veyra · Phase {frame.boss.phase} ·{" "}
+                {clock(frame.boss.ends - Math.max(frame.time, 0))}
+              </b>
+              <meter
+                aria-label="Veyra health"
+                value={frame.boss.hp}
+                max={frame.boss.maxHp}
+              />
+              <p>
+                {frame.boss.hp.toLocaleString()} HP ·{" "}
+                {frame.players.filter((a) => a.hp).length} allies alive
+                {frame.practice ? " · Practice" : ""}
+              </p>
+              {frame.boss.targets.length > 0 && (
+                <strong role="alert">
+                  {frame.boss.attack === "nova"
+                    ? "Nova · Jump"
+                    : frame.boss.attack === "meteors"
+                      ? "Meteors · Move"
+                      : "Eclipse · Get inside"}{" "}
+                  · {((frame.boss.castAt - frame.time) / 1000).toFixed(1)}s
+                </strong>
+              )}
+            </div>
+          ) : (
+            <div className="sky-count gilt">
+              {frame.practice ? "Practice" : "Skyfall Isle"} ·{" "}
+              {frame.players.filter((q) => q.hp > 0).length} alive
+              <p>
+                {frame.time < 18000
+                  ? "Storm in " + Math.ceil((18000 - frame.time) / 1000) + "s"
+                  : "Storm radius · " + Math.ceil(frame.radius) + " m"}
+              </p>
+            </div>
+          )}
           <aside className="sky-map">
-            <Compass p={p} world={frame} />
+            {!raid && <Compass p={p} world={frame} />}
             <button className="plaque" onClick={() => ask(true)}>
               Leave
             </button>
@@ -483,14 +612,18 @@ export function Royale() {
                         ? "Victory"
                         : "Defeat"}
                   </h1>
+                  {raid && notice && <strong>{notice}</strong>}
                   <p>
-                    {p.kills} eliminations · {frame.startCount} wizards
+                    {frame.boss
+                      ? (frame.boss.damage[p.id] ?? 0) + " damage"
+                      : p.kills + " eliminations"}{" "}
+                    · {frame.startCount} wizards
                   </p>
                   <button
                     className="plaque"
-                    onClick={() => send({ action: "return" })}
+                    onClick={() => send({ action: raid ? "leave" : "return" })}
                   >
-                    Return to party
+                    {raid ? "Return to shrine" : "Return to party"}
                   </button>
                 </>
               ) : (

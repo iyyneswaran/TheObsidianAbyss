@@ -76,6 +76,9 @@ export function Landing() {
         >
           Multiplayer
         </Link>
+        <Link to="/world-boss" className="plaque">
+          World Boss
+        </Link>
         <Link to="/royale" className="plaque">
           Wizard Battle Royale
         </Link>

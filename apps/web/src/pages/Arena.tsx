@@ -65,6 +65,8 @@ export function Arena() {
     let active = true,
       connection: Connection | undefined;
     const timer = setTimeout(() => {
+      // Load the renderer while the team forms, before the round clock starts.
+      void import("../game/arena").catch(() => undefined);
       void connectArena()
         .then((r) => {
           if (!active) {

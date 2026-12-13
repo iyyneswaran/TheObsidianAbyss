@@ -1,3 +1,5 @@
+import { BossEvents, crownKey } from "./BossEvents.js";
+import type { GameProgression } from "../party/progression.js";
 import { IslandQueue } from "./IslandQueue.js";
 import { randomUUID } from "node:crypto";
 import { matchMaker, Room, ServerError, type Client } from "@colyseus/core";
@@ -15,7 +17,12 @@ import { fixedClock } from "../party/fixedClock.js";
 
 type Seat = {
   guestId: string;
-  profile: { id: string; displayName: string; companion?: string };
+  profile: {
+    id: string;
+    displayName: string;
+    companion?: string;
+    crowned?: boolean;
+  };
 };
 interface User extends Seat {
   id: string;
@@ -46,18 +53,34 @@ export class ArenaRoom extends Room {
   static override async onAuth() {
     throw new ServerError(4215, "Use arena entry.");
   }
-  override async onCreate() {
+  private events?: BossEvents;
+  private database?: GameProgression["db"];
+  override async onCreate({ db }: { db?: GameProgression["db"] } = {}) {
+    if (db) {
+      this.database = db;
+      this.events = new BossEvents(db);
+    }
+    this.onMessage("raid", (client, body: unknown) => {
+      const u = this.users.get(client.sessionId);
+      if (u && !u.team && !this.islands.has(u.id)) this.events?.handle(u, body);
+    });
     this.autoDispose = false;
     await this.setPrivate(true);
     this.seatReservationTimeout = 8;
     this.onMessage("island", (client, body: unknown) => {
       const u = this.users.get(client.sessionId);
-      if (u && !u.team) this.islands.handle(u, body);
+      if (u && !u.team && !this.events?.has(u.id)) this.islands.handle(u, body);
     });
     this.onMessage("team", (client, body: unknown) => {
       const u = this.users.get(client.sessionId),
         request = arenaCommand.safeParse(body);
-      if (!u || this.islands.has(u.id) || !request.success) return;
+      if (
+        !u ||
+        this.events?.has(u.id) ||
+        this.islands.has(u.id) ||
+        !request.success
+      )
+        return;
       const message = this.command(u, request.data);
       if (message) client.send("notice", message);
     });
@@ -88,6 +111,7 @@ export class ArenaRoom extends Room {
     });
     const advance = fixedClock(50, () => {
       this.islands.step();
+      this.events?.step();
       for (const match of this.battles) {
         match.step(50);
         for (const u of this.users.values())
@@ -107,6 +131,17 @@ export class ArenaRoom extends Room {
       throw new PartyError(409, "This account is already in the arena.");
     const sessionId = randomUUID();
     this.pending.set(sessionId, { guestId, profile });
+    if (this.database) {
+      try {
+        profile.crowned = !!(await this.database.processedGameEvent.findUnique({
+          where: { id: crownKey(profile.id) },
+          select: { id: true },
+        }));
+      } catch {
+        this.pending.delete(sessionId);
+        throw new PartyError(503, "Unable to load arena rewards.");
+      }
+    }
     this.clock.setTimeout(() => this.pending.delete(sessionId), 8000);
     try {
       return await matchMaker.reserveSeatFor(
@@ -142,11 +177,13 @@ export class ArenaRoom extends Room {
   override onLeave(client: Client) {
     const u = this.users.get(client.sessionId);
     if (!u) return;
+    this.events?.leave(u);
     this.islands.leave(u.id);
     this.users.delete(client.sessionId);
     this.leave(u);
   }
   override onDispose() {
+    this.events?.dispose();
     this.islands.dispose();
   }
   private publish(team: Team) {

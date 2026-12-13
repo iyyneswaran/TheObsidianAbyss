@@ -1,4 +1,5 @@
 import R from "@dimforge/rapier3d-compat";
+import { eclipse, practiceAlly, resolveEclipse } from "./eclipse.js";
 import {
   clearPoint,
   groundMesh,
@@ -59,11 +60,12 @@ export class IslandMatch {
     size: 1 | 2 | 4,
     practice = false,
     seed = randomInt(1, 10000000),
+    raid = false,
   ) {
     const teams = groups.map((g) => [...g]);
     if (practice) {
       let b = 0;
-      while (teams.length * size < 16) teams.push([]);
+      while (teams.length * size < (raid ? 10 : 16)) teams.push([]);
       for (const t of teams)
         while (t.length < size) {
           t.push({
@@ -77,8 +79,9 @@ export class IslandMatch {
     }
     const count = teams.length * size;
     if (
-      count < 16 ||
-      count > 32 ||
+      count < (raid ? 10 : 16) ||
+      count > (raid ? 20 : 32) ||
+      (raid && size !== 1) ||
       teams.some((g) => g.length !== size) ||
       new Set(teams.flat().map((p) => p.id)).size !== count
     )
@@ -90,6 +93,7 @@ export class IslandMatch {
       R.ColliderDesc.trimesh(mesh.vertices, mesh.indices).setFriction(0),
     );
     for (const t of scenery) {
+      if (raid && Math.hypot(t.x, t.z) < 19) continue;
       const h = t.kind === "stone" ? 1.5 : 6;
       this.world.createCollider(
         R.ColliderDesc.cylinder(h / 2 + 0.25, t.radius)
@@ -98,36 +102,45 @@ export class IslandMatch {
       );
     }
     this.frame = {
+      ...(raid ? { boss: eclipse(count) } : {}),
       time: -6000,
       players: [],
-      radius: 82,
+      radius: raid ? 17 : 82,
       loot: [],
       shots: [],
       winner: null,
       startCount: count,
       practice,
     };
-    const offset = practice ? 0 : rng() * Math.PI * 2;
+    if (raid)
+      this.world.createCollider(
+        R.ColliderDesc.cylinder(7, 3).setTranslation(0, 6, 0),
+      );
+    const offset = raid
+      ? Math.atan2(0.8, 0.6)
+      : practice
+        ? 0
+        : rng() * Math.PI * 2;
     teams.forEach((g, team) =>
       g.forEach((seat, i) => {
         const angle =
           offset +
           (team * Math.PI * 2) / teams.length +
           (i - (size - 1) / 2) * 0.051;
-        const x = 48 * Math.cos(angle),
-          z = 48 * Math.sin(angle),
+        const x = (raid ? 10 : 48) * Math.cos(angle),
+          z = (raid ? 10 : 48) * Math.sin(angle),
           y = height(x, z);
         const p: Wanderer = {
           ...seat,
           x,
           z,
           y,
-          team,
+          team: raid ? 0 : team,
           hp: 100,
           kills: 0,
           shield: 0,
           boots: false,
-          spell: null,
+          spell: raid ? (team % 2 ? "flare" : "frost") : null,
           relic: null,
           vx: 0,
           vz: 0,
@@ -151,6 +164,7 @@ export class IslandMatch {
           body,
         );
         this.bodies.set(p.id, body);
+        if (raid) return;
         this.frame.loot.push({
           id: this.serial++,
           x: x * 0.979,
@@ -159,6 +173,18 @@ export class IslandMatch {
         });
       }),
     );
+    if (raid) {
+      for (let i = 0; i < count; i++) {
+        const a = offset + ((i + 0.5) * 2 * Math.PI) / count;
+        this.frame.loot.push({
+          id: this.serial++,
+          kind: i % 2 ? "potion" : "robe",
+          x: 14 * Math.cos(a),
+          z: 14 * Math.sin(a),
+        });
+      }
+      return;
+    }
     for (let i = 0; i < 220; i++) {
       const a = rng() * Math.PI * 2,
         r = 4 + Math.sqrt(rng()) * 70,
@@ -229,6 +255,8 @@ export class IslandMatch {
     }
   }
   private bot(p: Wanderer): Input {
+    if (this.frame.boss)
+      return practiceAlly(p, this.frame.boss, this.frame.time);
     const f = this.frame,
       d = Math.hypot(p.x, p.z);
     const enemy = f.players
@@ -348,6 +376,16 @@ export class IslandMatch {
         shot.vy -= 16 / 60;
         shot.y += shot.vy / 60;
       } else shot.y += (ground + 1 - shot.y) * 0.25;
+      const boss = this.frame.boss;
+      if (boss && Math.hypot(shot.x, shot.z) < 3.55) {
+        const damage = Math.min(
+          boss.hp,
+          shot.type === "bolt" ? 24 : shot.type === "flare" ? 51 : 17,
+        );
+        boss.hp -= damage;
+        boss.damage[owner.id] = (boss.damage[owner.id] ?? 0) + damage;
+        return false;
+      }
       const hit = foes.find(
         (q) => separation(q, shot) < 0.85 && Math.abs(shot.y - q.y - 1) < 1.2,
       );
@@ -357,6 +395,7 @@ export class IslandMatch {
         shot.life <= 0 ||
         scenery.some(
           (t) =>
+            (!boss || Math.hypot(t.x, t.z) >= 19) &&
             separation(t, shot) < t.radius &&
             shot.y < height(t.x, t.z) + (t.kind === "stone" ? 1.5 : 6),
         )
@@ -375,7 +414,7 @@ export class IslandMatch {
     const f = this.frame;
     if (f.winner !== null) return;
     f.time += stepMs;
-    f.radius = stormRadius(f.time);
+    if (!f.boss) f.radius = stormRadius(f.time);
     if (f.time < 0) return;
     for (const p of f.players) {
       if (p.hp <= 0) continue;
@@ -444,6 +483,11 @@ export class IslandMatch {
       if (!p.hp) b.setEnabled(false);
     }
     f.shots = f.shots.filter((s) => this.advance(s));
+    if (f.boss) {
+      resolveEclipse(f, (id) => this.disconnect(id));
+      if (!f.players.some((p) => p.hp > 0)) f.winner = 1;
+      return;
+    }
     const alive = new Set(f.players.filter((p) => p.hp > 0).map((p) => p.team));
     if (alive.size < 2) f.winner = alive.values().next().value ?? -1;
   }

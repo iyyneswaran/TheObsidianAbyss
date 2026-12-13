@@ -132,7 +132,11 @@ export function createGameServer(gracefullyShutdown = true, coop?: CoopConfig) {
   }
   server.define(TEST_ROOM, TestRoom);
   if (coop && guests) {
-    server.define(ARENA_ROOM, ArenaRoom);
+    server.define(
+      ARENA_ROOM,
+      ArenaRoom,
+      coop.progression ? { db: coop.progression.db } : {},
+    );
     if (coop.progression)
       server.define(KINGDOM_ROOM, KingdomRoom, { db: coop.progression.db });
     const map = loadCanonicalMap(true);

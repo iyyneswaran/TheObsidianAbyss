@@ -13,6 +13,28 @@ test("royale renders an island, casts collected spells, jumps and leaves a pract
     page.getByRole("button", { name, exact: true });
   const shot = (name: string) =>
     page.screenshot({ path: "artifacts/royale/" + name + ".png" });
+  // Tap the SFX bus independently of UI clicks and music.
+  await page.addInitScript(() => {
+    const create = AudioContext.prototype.createGain;
+    let count = 0;
+    AudioContext.prototype.createGain = function () {
+      const gain = create.call(this);
+      if (++count === 4) {
+        const meter = this.createAnalyser();
+        meter.fftSize = 16384;
+        gain.connect(meter);
+        Reflect.set(window, "islandMeter", meter);
+      }
+      return gain;
+    };
+  });
+  const peak = () =>
+    page.evaluate(() => {
+      const meter = Reflect.get(window, "islandMeter") as AnalyserNode;
+      const data = new Float32Array(meter.fftSize);
+      meter.getFloatTimeDomainData(data);
+      return Math.max(...data.map(Math.abs));
+    });
   await page.goto("/");
   await page.getByRole("link", { name: "Wizard Battle Royale" }).click();
   await expect(button("Create Solo")).toBeVisible({ timeout: 40000 });
@@ -50,10 +72,12 @@ test("royale renders an island, casts collected spells, jumps and leaves a pract
   await page.mouse.up();
   await page.keyboard.press("q");
   await expect(page.getByText(/Q · [0-9]/)).toBeVisible();
+  await expect.poll(peak, { intervals: [20] }).toBeGreaterThan(0.005);
   await shot("field");
   await page.mouse.wheel(0, 300);
   await button("Leave").click();
   await button("Leave battle").click();
+  await expect.poll(peak).toBe(0);
   await button("Duo").click();
   await button("Create Duo").click();
   await expect(page.getByTestId("sky-code")).toHaveText(/^[A-Z0-9]{6}$/);

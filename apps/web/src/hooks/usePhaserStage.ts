@@ -18,7 +18,6 @@ export function usePhaserStage(
   useEffect(() => {
     const abort = new AbortController();
     let active = true;
-    let frame = 0;
     let game: Phaser.Game | undefined;
 
     const fail = (error: unknown) => {
@@ -26,28 +25,21 @@ export function usePhaserStage(
     };
     void load(() => active)
       .then((create) => {
-        if (!active) return;
-        // Defer startup until the mount survives Strict Mode's effect replay.
-        frame = requestAnimationFrame(() => {
-          if (!active || !parent.current) return;
-          try {
-            game = create(parent.current);
-            parent.current.addEventListener(
-              "webglcontextlost",
-              () => fail(new Error("Graphics context lost.")),
-              { once: true, capture: true, signal: abort.signal },
-            );
-          } catch (error) {
-            fail(error);
-          }
-        });
+        // The promise already yields past Strict Mode's effect replay. An
+        // extra animation frame can be suspended in a background party tab.
+        if (!active || !parent.current) return;
+        game = create(parent.current);
+        parent.current.addEventListener(
+          "webglcontextlost",
+          () => fail(new Error("Graphics context lost.")),
+          { once: true, capture: true, signal: abort.signal },
+        );
       })
       .catch(fail);
 
     return () => {
       abort.abort();
       active = false;
-      cancelAnimationFrame(frame);
       onDispose?.();
       game?.destroy(true);
     };

@@ -1,3 +1,4 @@
+import { islandBuffer, type effects } from "./island.js";
 import {
   preferences,
   subscribe,
@@ -36,6 +37,8 @@ export function attenuation(distance: number) {
   return Math.max(0, 1 - distance / 720) ** 2;
 }
 export function soundBuffer(ctx: AudioContext, id: string, loop: boolean) {
+  if (id.startsWith("isle:"))
+    return islandBuffer(ctx, id.slice(5) as keyof typeof effects);
   const [family, name] = id.split(":");
   const zone = Math.max(0, scoreNames.indexOf(name ?? ""));
   const beat = beats[zone]!;

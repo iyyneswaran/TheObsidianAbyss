@@ -291,3 +291,12 @@ export const islandCommand = z.discriminatedUnion("action", [
   }),
 ]);
 export type IslandCommand = z.infer<typeof islandCommand>;
+export const bossCommand = z.union([
+  z.strictObject({ action: z.enum(["watch", "cancel", "leave"]) }),
+  z.strictObject({
+    action: z.enum(["queue", "practice"]),
+    wizard: wizardClassSchema,
+  }),
+  islandCommand.options[3],
+]);
+export type BossCommand = z.infer<typeof bossCommand>;

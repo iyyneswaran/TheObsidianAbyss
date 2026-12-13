@@ -397,8 +397,8 @@ dialog .settings-pane {
     left: 11%;
     width: 78%;
     top: 36%;
-    grid-auto-rows: 32px;
-    gap: 4px;
+    grid-auto-rows: 30px;
+    gap: 3px;
   }
   .court-events {
     left: 5%;

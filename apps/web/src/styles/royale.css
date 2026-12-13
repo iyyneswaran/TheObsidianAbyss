@@ -261,3 +261,27 @@
     gap: 4px;
   }
 }
+
+.sky .boss-count {
+  width: min(43vw, 620px);
+  font-size: 0.95em;
+}
+.sky .boss-count meter {
+  accent-color: #ff4d8f;
+  height: 1.15em;
+}
+.sky .boss-count strong {
+  display: block;
+  color: #ffdf7d;
+}
+
+.sky .boss-count.gilt {
+  top: 1.5%;
+  padding: 0.25em 1em;
+}
+.boss-count meter::-webkit-meter-optimum-value {
+  background: #b72868;
+}
+.boss-count p {
+  font-size: 0.88em;
+}

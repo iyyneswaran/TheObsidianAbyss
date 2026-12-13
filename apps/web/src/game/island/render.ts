@@ -1,3 +1,4 @@
+import { eclipseDragon } from "./dragon";
 import * as T from "three";
 import {
   wizards,
@@ -126,6 +127,19 @@ function wizard(
     friend.material.map!.needsUpdate = true;
     group.add(friend);
   }
+  if (p.crowned) {
+    const crown = new T.Group();
+    crown.position.y = 4.93;
+    const metal = new T.MeshBasicMaterial({ color: 0xffda55 });
+    const cut = new T.OctahedronGeometry(0.21);
+    for (let i = -2; i <= 2; i++) {
+      const shard = new T.Mesh(cut, metal);
+      shard.position.set(0.21 * i, 0.06 * Math.abs(i), -0.157 * i);
+      shard.scale.y = i % 2 ? 0.74 : 1.43;
+      crown.add(shard);
+    }
+    group.add(crown);
+  }
   group.add(shade, base, actor, caption, life);
   group.position.set(p.x, p.y, p.z);
   let facing: WizardDirection = "down";
@@ -188,6 +202,7 @@ export function renderIsland(
   identity: () => string,
   ready: () => void,
   fail: () => void,
+  raid = false,
 ) {
   const gl = new T.WebGLRenderer({
     antialias: false,
@@ -220,7 +235,12 @@ export function renderIsland(
   gl.shadowMap.autoUpdate = false;
   gl.shadowMap.needsUpdate = true;
   scene.add(light, new T.HemisphereLight(0xd0e5ff, 0x9183bb, 1.68));
-  const { ocean } = buildIsland(scene);
+  const { ocean, floor } = buildIsland(scene, raid);
+  const dragon = raid ? eclipseDragon(scene, floor.geometry) : null;
+  if (raid) {
+    light.color.set(0xaa92ff);
+    light.intensity = 1.6;
+  }
   const storm = new T.Mesh(
     new T.CylinderGeometry(1, 1, 21, 132, 1, true),
     new T.ShaderMaterial({
@@ -234,10 +254,11 @@ export function renderIsland(
   );
   storm.scale.set(82, 1, 82);
   storm.position.y = 8;
+  storm.visible = !raid;
   scene.add(storm);
   let alive = true,
     loaded = false,
-    dist = 24;
+    dist = raid ? 34 : 24;
   const resize = () => {
     const w = Math.max(1, root.clientWidth),
       h = Math.max(1, root.clientHeight);
@@ -413,7 +434,11 @@ export function renderIsland(
   };
   const zoom = (e: WheelEvent) => {
     e.preventDefault();
-    dist = T.MathUtils.clamp(dist + Math.sign(e.deltaY) * 2, 16, 44);
+    dist = T.MathUtils.clamp(
+      dist + Math.sign(e.deltaY) * 2,
+      raid ? 31 : 16,
+      44,
+    );
     resize();
   };
   canvas.addEventListener("pointermove", aim);
@@ -509,6 +534,17 @@ export function renderIsland(
       const angle = reduced ? 0.4 : 0.4 + Math.sin(time * 0.13) * 0.14;
       center.set(Math.cos(angle) * 39 - 3, 3, Math.sin(angle) * 39 + 4);
     }
+    if (dragon) {
+      dragon.draw(f?.boss, reduced ? 0 : time, f?.time ?? 0);
+      if (!f) {
+        center.set(-4, 4, 3);
+        storm.scale.set(17, 1, 17);
+      } else {
+        center.x *= 0.27;
+        center.z *= 0.27;
+        center.y = 4.6;
+      }
+    }
     camera.position.set(center.x + 42, center.y + 59, center.z + 56);
     camera.lookAt(center);
     ocean.material.uniforms.t!.value = storm.material.uniforms.t!.value =
@@ -534,6 +570,7 @@ export function renderIsland(
       observer.disconnect();
       canvas.removeEventListener("webglcontextlost", fail);
       canvas.remove();
+      dragon?.dispose();
       dispose(scene);
       sheets.forEach((t) => t.dispose());
       orb.dispose();

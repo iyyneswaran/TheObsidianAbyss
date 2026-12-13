@@ -31,6 +31,11 @@ export function Party() {
   ).length;
   const own = session.members.find((member) => member.id === session.playerId);
   useEffect(() => party.restore(), []);
+  useEffect(() => {
+    // Stage creation still belongs to the online route after the party starts.
+    if (own?.id)
+      void import("../game/config/createDungeonGame").catch(() => undefined);
+  }, [own?.id]);
 
   if (session.phase === "ACTIVE" || session.result)
     return <Navigate to="/dungeon/online" replace />;

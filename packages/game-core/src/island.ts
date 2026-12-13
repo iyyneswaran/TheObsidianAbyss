@@ -110,6 +110,7 @@ export const drops = {
 export type Drop = keyof typeof drops;
 export type Loot = Point & { id: number; kind: Drop };
 export type IslandSeat = {
+  crowned?: boolean;
   id: string;
   name: string;
   wizard: CombatClass;
@@ -144,7 +145,38 @@ export type Globule = Position & {
   vy: number;
   life: number;
 };
+export type WorldBoss = {
+  hp: number;
+  maxHp: number;
+  phase: number;
+  ends: number;
+  attack: "meteors" | "nova" | "eclipse";
+  castAt: number;
+  pulse: number;
+  targets: Point[];
+  radius: number;
+  damage: Record<string, number>;
+};
+export type BossLobby = {
+  me: string;
+  waiting: number;
+  queued: boolean;
+  opensIn: number;
+  closesIn: number;
+  launchIn: number | null;
+  crowned: boolean;
+};
+export const bossPeriod = 900000,
+  bossWindow = 300000;
+export function bossSchedule(now: number) {
+  const elapsed = now % bossPeriod;
+  return {
+    opensIn: elapsed < bossWindow ? 0 : bossPeriod - elapsed,
+    closesIn: Math.max(0, bossWindow - elapsed),
+  };
+}
 export type SkyFrame = {
+  boss?: WorldBoss;
   players: Wanderer[];
   loot: Loot[];
   shots: Globule[];

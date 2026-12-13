@@ -229,7 +229,7 @@ select {
   width: 28%;
   top: 44%;
   gap: 1vh;
-  grid-auto-rows: 6vh;
+  grid-auto-rows: 5.25vh;
 }
 .court-menu .plaque {
   padding: 0 10%;

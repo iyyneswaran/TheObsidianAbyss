@@ -77,6 +77,7 @@ function SettingsNavigation() {
       "/",
       "/arena",
       "/royale",
+      "/world-boss",
       "/kingdom",
       "/companions",
       "/settings",
@@ -159,6 +160,7 @@ createRoot(document.getElementById("root")!).render(
               <Route path="/dungeon/play" element={<PlayDungeon />} />
               <Route path="/characters" element={<CharacterSelection />} />
               <Route path="/party" element={<Party />} />
+              <Route path="/world-boss" element={<Royale key="boss" raid />} />
               <Route path="/royale" element={<Royale />} />
               <Route path="/arena" element={<Arena />} />
               <Route path="/companions" element={<Companions />} />

@@ -1,3 +1,6 @@
+import { awardCrowns, crownKey } from "../src/rooms/BossEvents.js";
+import { resolveProfile } from "@obsidian/progression";
+import type { BossLobby } from "@obsidian/game-core";
 import { mkdtemp } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
@@ -69,6 +72,9 @@ it.skipIf(!database)(
           accountCookie(token, false).split(";")[0] +
           "; " +
           String(guest.headers["set-cookie"]).split(";")[0];
+        return reserve(cookie);
+      }
+      async function reserve(cookie: string) {
         const response = await seat(cookie);
         expect(response.status).toBe(200);
         const reservation = (await response.json()) as PartySeat;
@@ -78,11 +84,14 @@ it.skipIf(!database)(
         rooms.push(room);
 
         const peer = {
+          cookie,
+          event: null as BossLobby | null,
           room,
           fleet: null as Fleet | null,
           frame: null as SkyFrame | null,
           notice: "",
         };
+        room.onMessage("bossLobby", (e: BossLobby) => (peer.event = e));
         room.onMessage("fleet", (f: Fleet | null) => (peer.fleet = f));
         room.onMessage("notice", (s: string) => (peer.notice = s));
         room.onMessage("island", (f: SkyFrame) => (peer.frame = f));
@@ -137,6 +146,34 @@ it.skipIf(!database)(
       lead.fleet = null;
       lead.room.send("island", { action: "return" });
       await expect.poll(() => lead.fleet?.members.length).toBe(4);
+      // Reuse ten disconnected accounts for a live event queue. A repeated
+      // settlement for the same account must still give one permanent crown.
+      const accounts = peers.slice(4, 14);
+      const profile = (await resolveProfile(db, accounts[0]!.cookie))!;
+      await awardCrowns(db, [profile.id]);
+      await awardCrowns(db, [profile.id]);
+      expect(
+        await db.processedGameEvent.count({
+          where: { id: crownKey(profile.id) },
+        }),
+      ).toBe(1);
+      const raiders = await Promise.all(accounts.map((p) => reserve(p.cookie)));
+      for (const p of raiders) {
+        p.room.send("raid", { action: "watch" });
+        p.room.send("raid", { action: "queue", wizard: "fire" });
+      }
+      await expect
+        .poll(
+          () => raiders.every((p) => p.event?.queued && p.event.waiting === 10),
+          { timeout: 8000 },
+        )
+        .toBe(true);
+      expect(raiders.map((p) => p.event?.crowned)).toEqual([
+        true,
+        ...Array(9).fill(false),
+      ]);
+      await raiders[2]!.room.leave();
+      await expect.poll(() => raiders[0]!.event?.waiting).toBe(9);
     } finally {
       await Promise.allSettled(
         rooms.filter((r) => r.connection.isOpen).map((r) => r.leave()),
@@ -145,5 +182,5 @@ it.skipIf(!database)(
       await api.close();
     }
   },
-  80000,
+  120000,
 );

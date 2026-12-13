@@ -16,7 +16,7 @@ interface Party {
 interface Guest {
   id: string;
   client: Client;
-  profile: { displayName: string; companion?: string };
+  profile: { displayName: string; companion?: string; crowned?: boolean };
 }
 export class IslandQueue {
   private parties = new Map<string, Party>();
@@ -80,6 +80,7 @@ export class IslandQueue {
           name: m.name,
           wizard: m.wizard,
           id: m.id,
+          crowned: !!m.crowned,
           companion: m.companion ?? "",
         })),
       ),
@@ -132,6 +133,7 @@ export class IslandQueue {
         client: u.client,
         wizard: c.wizard,
         name: u.profile.displayName,
+        crowned: !!u.profile.crowned,
         companion: u.profile.companion ?? "",
       });
       this.parties.set(team.code, team);
