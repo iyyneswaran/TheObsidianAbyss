@@ -300,3 +300,25 @@ export const bossCommand = z.union([
   islandCommand.options[3],
 ]);
 export type BossCommand = z.infer<typeof bossCommand>;
+
+export const descentCommand = z.discriminatedUnion("action", [
+  z.strictObject({ action: z.literal("start"), wizard: wizardClassSchema }),
+  z.strictObject({
+    action: z.literal("join"),
+    wizard: wizardClassSchema,
+    code: teamCodeSchema,
+  }),
+  z.strictObject({ action: z.literal("restart") }),
+  z.strictObject({
+    action: z.literal("input"),
+    input: z.strictObject({
+      forward: z.int().min(-1).max(1),
+      side: z.int().min(-1).max(1),
+      yaw: z.number().finite().min(-3.142).max(3.142),
+      pitch: z.number().finite().min(-1).max(1),
+      jump: z.boolean(),
+      run: z.boolean(),
+      skill: z.int().min(-1).max(4),
+    }),
+  }),
+]);

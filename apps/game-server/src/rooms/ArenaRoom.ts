@@ -1,3 +1,4 @@
+import { DescentParties } from "./DescentParties.js";
 import { BossEvents, crownKey } from "./BossEvents.js";
 import type { GameProgression } from "../party/progression.js";
 import { IslandQueue } from "./IslandQueue.js";
@@ -44,6 +45,7 @@ interface Team {
 export class ArenaRoom extends Room {
   override maxClients = 256;
   override maxMessagesPerSecond = 60;
+  private descent = new DescentParties();
   private islands = new IslandQueue();
   private pending = new Map<string, Seat>();
   private users = new Map<string, User>();
@@ -60,22 +62,30 @@ export class ArenaRoom extends Room {
       this.database = db;
       this.events = new BossEvents(db);
     }
+    this.onMessage("descent", (client, body: unknown) => {
+      const u = this.users.get(client.sessionId);
+      if (u && !u.team && !this.islands.has(u.id) && !this.events?.has(u.id))
+        this.descent.handle(u, body);
+    });
     this.onMessage("raid", (client, body: unknown) => {
       const u = this.users.get(client.sessionId);
-      if (u && !u.team && !this.islands.has(u.id)) this.events?.handle(u, body);
+      if (u && !u.team && !this.descent.has(u.id) && !this.islands.has(u.id))
+        this.events?.handle(u, body);
     });
     this.autoDispose = false;
     await this.setPrivate(true);
     this.seatReservationTimeout = 8;
     this.onMessage("island", (client, body: unknown) => {
       const u = this.users.get(client.sessionId);
-      if (u && !u.team && !this.events?.has(u.id)) this.islands.handle(u, body);
+      if (u && !u.team && !this.descent.has(u.id) && !this.events?.has(u.id))
+        this.islands.handle(u, body);
     });
     this.onMessage("team", (client, body: unknown) => {
       const u = this.users.get(client.sessionId),
         request = arenaCommand.safeParse(body);
       if (
         !u ||
+        this.descent.has(u.id) ||
         this.events?.has(u.id) ||
         this.islands.has(u.id) ||
         !request.success
@@ -110,6 +120,7 @@ export class ArenaRoom extends Room {
       u.team.match.cast(u.id, request.data);
     });
     const advance = fixedClock(50, () => {
+      this.descent.step();
       this.islands.step();
       this.events?.step();
       for (const match of this.battles) {
@@ -177,6 +188,7 @@ export class ArenaRoom extends Room {
   override onLeave(client: Client) {
     const u = this.users.get(client.sessionId);
     if (!u) return;
+    this.descent.leave(u.id);
     this.events?.leave(u);
     this.islands.leave(u.id);
     this.users.delete(client.sessionId);

@@ -56,6 +56,13 @@ export function Landing() {
       </nav>
       <nav aria-label="Main menu" className="court-menu">
         <Link
+          className="plaque"
+          to="/descent"
+          state={{ wizardClassId: wizard.id }}
+        >
+          3D Dungeon
+        </Link>
+        <Link
           to="/kingdom"
           state={{ wizardClassId: wizard.id }}
           className="plaque"

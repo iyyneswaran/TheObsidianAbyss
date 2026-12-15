@@ -1,3 +1,4 @@
+import { DescentPage } from "./pages/Descent";
 import { Royale } from "./pages/Royale";
 import "./styles/royale.css";
 import { Companions } from "./pages/Companions";
@@ -39,6 +40,7 @@ import "./styles/court-panels.css";
 import "./styles/arena.css";
 import "./styles/kingdom.css";
 import "./styles/companions.css";
+import "./styles/descent.css";
 
 function GameScreenTheme() {
   const { pathname } = useLocation();
@@ -79,6 +81,7 @@ function SettingsNavigation() {
       "/royale",
       "/world-boss",
       "/kingdom",
+      "/descent",
       "/companions",
       "/settings",
       "/vault",
@@ -164,6 +167,7 @@ createRoot(document.getElementById("root")!).render(
               <Route path="/royale" element={<Royale />} />
               <Route path="/arena" element={<Arena />} />
               <Route path="/companions" element={<Companions />} />
+              <Route path="/descent" element={<DescentPage />} />
               <Route path="/kingdom" element={<Kingdom />} />
               <Route path="/dungeon/online" element={<OnlineDungeon />} />
               <Route path="/profile" element={<Profile />} />
