@@ -282,8 +282,9 @@ export function renderIsland(
     ["pet", familiarImage] as const,
     ["sigils", "/assets/raid/abilities.webp"] as const,
   ];
-  void Promise.all(
-    textures.map(async ([id, path]) => {
+  void Promise.all([
+    dragon?.ready,
+    ...textures.map(async ([id, path]) => {
       const tex = await loader.loadAsync(path);
       if (!alive) {
         tex.dispose();
@@ -294,7 +295,7 @@ export function renderIsland(
       tex.generateMipmaps = false;
       sheets.set(id, tex);
     }),
-  )
+  ])
     .then(() => {
       loaded = true;
     })
@@ -535,7 +536,7 @@ export function renderIsland(
       center.set(Math.cos(angle) * 39 - 3, 3, Math.sin(angle) * 39 + 4);
     }
     if (dragon) {
-      dragon.draw(f?.boss, reduced ? 0 : time, f?.time ?? 0);
+      dragon.draw(f?.boss, reduced ? 0 : time, f?.time ?? 0, reduced);
       if (!f) {
         center.set(-4, 4, 3);
         storm.scale.set(17, 1, 17);

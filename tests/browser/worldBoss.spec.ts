@@ -12,8 +12,12 @@ test("royale world boss event queues and enters the 3D shrine with allies", asyn
   const button = (name: string) =>
     page.getByRole("button", { name, exact: true });
   await page.goto("/");
+  const model = page.waitForResponse(
+    (r) => new URL(r.url()).pathname === "/assets/raid/veyra.glb",
+  );
   await page.getByRole("link", { name: "World Boss", exact: true }).click();
   await expect(button("Join event queue")).toBeVisible({ timeout: 45000 });
+  expect((await model).ok()).toBe(true);
   await page.screenshot({ path: "artifacts/world-boss/shrine.png" });
   await button("Join event queue").click();
   await expect(button("Leave queue")).toBeVisible({ timeout: 12000 });
@@ -27,6 +31,7 @@ test("royale world boss event queues and enters the 3D shrine with allies", asyn
   await expect(page.getByText(/Battle begins in/)).toBeHidden({
     timeout: 18000,
   });
+  await page.screenshot({ path: "artifacts/veyra/practice.png" });
   await page.mouse.move(640, 330);
   await page.mouse.down();
   try {
@@ -40,6 +45,11 @@ test("royale world boss event queues and enters the 3D shrine with allies", asyn
     timeout: 12000,
   });
   await page.screenshot({ path: "artifacts/world-boss/eclipse.png" });
+  await page.mouse.wheel(0, -150);
+  await page.mouse.wheel(0, -150);
+  await page.screenshot({ path: "artifacts/veyra/meteors.png" });
+  await expect(page.getByText(/Meteors · Move/)).toBeHidden({ timeout: 5000 });
+  await page.screenshot({ path: "artifacts/veyra/after-cast.png" });
   await button("Leave").click();
   await button("Leave battle").click();
   await expect(button("Join event queue")).toBeVisible();

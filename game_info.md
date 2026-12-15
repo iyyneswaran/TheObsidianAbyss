@@ -20,7 +20,7 @@ Choose Fire, Ice, Lightning, Earth, Wind, Healer, or Defense. In the classic dun
 | **Wizard Battle Royale** | Drop into Skyfall Isle in Solo, Duo, or Squad. Collect spells, gear, and hidden relics as the storm closes in. The last surviving party wins. A bot practice mode is also available.                                                           |
 | **World Boss**           | Team up against Veyra, the Eclipse Wyrm, in a three-phase fight. Live event windows open every 15 minutes, and practice with AI allies is available anytime. Qualified live victories unlock the Eclipsebreaker title and Astral Crown.        |
 
-See the [lobby](artifacts/court/lobby-1600.png), [Arcane Kingdom](artifacts/kingdom/square.png), [Skyfall Isle](artifacts/royale/field.png), and the [Eclipse Wyrm raid](artifacts/world-boss/eclipse.png).
+See the [lobby](artifacts/court/lobby-1600.png), [Arcane Kingdom](artifacts/kingdom/square.png), [Skyfall Isle](artifacts/royale/field.png), and the [Eclipse Wyrm raid](artifacts/veyra/meteors.png).
 
 ## 3D Dungeon
 
@@ -37,6 +37,16 @@ Press **P** to share your six-character party code or join a friend. AI wizards 
 | **F**               | Starfall    |   32 | Mark a spot ahead of you for a blast after 0.7 seconds.                                   |
 
 You start with 100 mana and recover 6 per second. You can cast another spell while holding Arcane Bolt.
+
+## Veyra, the Eclipse Wyrm
+
+Choose **World Boss → Practice with allies** to fight [Veyra](artifacts/veyra/veyra.png) alongside nine AI wizards. Watch the attack name and countdown as the dragon spreads its wings.
+
+- **Meteors** — Leave the red circles before the countdown ends.
+- **Nova** — Jump over the golden blast.
+- **Eclipse** — Run inside the inner ring.
+
+To earn the Astral Crown and Eclipsebreaker title, join a live event, deal at least 1,000 damage and stay connected until your team wins.
 
 ## Progression and companions
 
